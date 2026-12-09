@@ -157,11 +157,11 @@ Updated for the full build (N0–N5). Nothing here has been tested on the phone 
 - **Does:** list rules. `render` adds `1.` / `•`, `renderBody` draws a stored body, `strip` removes the one prefix of the current style, `parse` turns display text back into items, `prefixLength` measures a line's prefix, `applyEdit` reads one keystroke. Numbering restarts at 1 after every edit (trap T6).
 - **Key parts:** `prefix`, `strip(line, style)`, `prefixLength(line, style)`, `renderBody`, `applyEdit(current, next, cursor, style)` -> `ListEdit(text, cursor)`; `firstItemPrefixHit` = Backspace on the prefix of the first item (text stays, an empty first item is dropped).
 - **Used by:** WriteScreen, WriteViewModel, BrowseScreen, ReadScreen.
-- **Watch out:** the stored body never contains prefixes. Numbers mode strips only `12. `, bullets mode only `• `. A typed `-5`, `*star` or `3.` is the owner's text and must stay (E-010). `applyEdit` must keep the owner's text and only move it between items (E-011). Line 0 needs its own rule, because there is no item above it (E-014).
-- **Last changed:** Phase N4.1, Review fixes 3–4, fix A
+- **Watch out:** the stored body never contains prefixes. Numbers mode strips only `12. `, bullets mode only `• `. A typed `-5`, `*star` or `3.` is the owner's text and must stay (E-010). `applyEdit` must keep the owner's text and only move it between items (E-011). Line 0 needs its own rule, because there is no item above it (E-014). The join/remove shortcuts are only for a one-character Backspace on a prefix or a deletion of newlines; every other deletion is applied to the typed text (E-015).
+- **Last changed:** Phase N4.1, Review fixes 3–4, fixes A–B
 
 ### app/src/test/java/dev/local/simplenotes/ui/write/ListTextTest.kt
-- **Does:** JVM checks for the list rules: `-5 degrees`, `* star`, `3. eggs` in bullets, `• dot` in numbers, an empty item, a stored body that survives drawing and reading back, Backspace on an empty last item, an empty middle item, a join of two items, a join before the prefix, typing, Enter, and Backspace on the first item (18 checks).
+- **Does:** JVM checks for the list rules: `-5 degrees`, `* star`, `3. eggs` in bullets, `• dot` in numbers, an empty item, a stored body that survives drawing and reading back, Backspace on an empty last item, an empty middle item, a join of two items, a join before the prefix, typing, Enter, Backspace on the first item, and deleting a whole item, characters inside an item and a selection across two items (22 checks).
 - **Uses:** `ListText`, `ListStyle`.
 - **Watch out:** runs on the JVM only (`./gradlew testDebugUnitTest`); it never touches a phone.
 

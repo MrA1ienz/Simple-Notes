@@ -130,6 +130,39 @@ class ListTextTest {
         assertEquals(3, edit.cursor)
     }
 
+    // ---------- Fix B: a deleted selection stays deleted ----------
+
+    @Test
+    fun deletingAWholeItemLeavesAnEmptyItem() {
+        val current = ListText.renderBody("a\nbread", ListStyle.Numbers) // "1. a\n2. bread"
+        val edit = ListText.applyEdit(current, "1. a\n", cursor = 5, style = ListStyle.Numbers)
+        assertEquals("1. a\n2. ", edit.text)
+        assertEquals(8, edit.cursor)
+    }
+
+    @Test
+    fun deletingCharactersInsideAnItemKeepsTheRest() {
+        val edit = ListText.applyEdit("1. bread", "1. brd", cursor = 6, style = ListStyle.Numbers)
+        assertEquals("1. brd", edit.text)
+        assertEquals(6, edit.cursor)
+    }
+
+    @Test
+    fun deletingASelectionAcrossTwoItemsDoesNotBringTextBack() {
+        val current = ListText.renderBody("a\nb", ListStyle.Numbers) // "1. a\n2. b"
+        val edit = ListText.applyEdit(current, "1. ", cursor = 3, style = ListStyle.Numbers)
+        assertEquals("1. ", edit.text)
+        assertEquals(3, edit.cursor)
+    }
+
+    @Test
+    fun deletingASelectionAcrossTwoItemsKeepsTheTextThatIsLeft() {
+        val current = ListText.renderBody("ab\ncd", ListStyle.Numbers) // "1. ab\n2. cd"
+        val edit = ListText.applyEdit(current, "1. ad", cursor = 4, style = ListStyle.Numbers)
+        assertEquals("1. ad", edit.text)
+        assertEquals(4, edit.cursor)
+    }
+
     // ---------- Fix 3: strip needs the whole prefix ----------
 
     @Test

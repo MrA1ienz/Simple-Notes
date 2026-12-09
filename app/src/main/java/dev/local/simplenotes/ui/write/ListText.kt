@@ -46,13 +46,13 @@ object ListText {
     /**
      * Turns one edit in list mode into the new drawn text and the new cursor.
      *
-     * Normal typing keeps every line's number or bullet, renumbered from 1. Deleting is read
-     * as an intent (E-011):
-     *  - deleting the newline between two lines, or text at the start of an item, joins that
-     *    item onto the one above it;
-     *  - damaging a line's prefix while nothing is left of the item ("", "2.", "•") removes
-     *    that item and puts the cursor at the end of the item above;
-     *  - anything else only edits the item's own text.
+     * Normal typing keeps every line's number or bullet, renumbered from 1. Only two kinds of
+     * deletion are read as an intent (E-011, E-015):
+     *  - a deletion of newlines only joins the two lines around them;
+     *  - a one-character Backspace on a line's prefix removes that item, or joins it onto the
+     *    item above, or (on the first line) only draws the prefix again.
+     * Every other deletion — a selection, a cut, a replace — is applied to the typed text and
+     * then re-read, so nothing that was deleted can come back.
      */
     fun applyEdit(current: String, next: String, cursor: Int, style: ListStyle): ListEdit {
         val oldLines = current.split("\n")
@@ -71,9 +71,6 @@ object ListText {
                 // The newline between two lines went: join the two items (drop the second prefix).
                 return joinWithPrevious(oldItems, lineIndex + 1, style)
             }
-            if (inLine == 0 && lineIndex > 0 && removed.contains('\n')) {
-                return joinWithPrevious(oldItems, lineIndex, style)
-            }
             if (singleBackspace && inLine < prefixLen) {
                 // The prefix of this line was hit: an empty item goes away, a full one joins above.
                 return when {
@@ -84,7 +81,8 @@ object ListText {
             }
         }
 
-        // Typing, or a plain edit inside an item's own text: keep the structure, redraw prefixes.
+        // Typing, a selection, a cut or a replace: take the typed text as it is, then redraw the
+        // prefixes. Never rebuild from the old items here, or deleted text comes back (E-015).
         val items = next.split("\n").map { strip(it, style) }
         return ListEdit(render(items, style), cursorInRendered(items, next, cursor, style))
     }

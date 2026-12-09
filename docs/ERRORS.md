@@ -129,3 +129,10 @@ Never delete entries. Search this file before fixing a new error.
 - **Cause:** prefix damage was only handled when `lineIndex > 0`. Line 0 fell through to the typing path, where `strip()` cannot remove a damaged prefix such as "1." (no space), so the broken prefix stayed in the item and a new prefix was drawn in front of it.
 - **Fix:** a one-character Backspace that hits the prefix of line 0 now goes to `firstItemPrefixHit()`. The text stays and the cursor sits right after the prefix. An empty first item is dropped and the next item moves up; if it is the only item, one empty item stays, so a list always has at least one line.
 - **Avoid next time:** every rule that talks about "the line above" must also say what happens on the first line.
+
+## E-015 — 2026-12-09 — Review fix B — a deleted selection came back
+- **Symptom:** in list mode, selecting "2. bread" and pressing Delete left "1. a2. bread" (or the deleted words glued onto the item above).
+- **Where:** `ui/write/ListText.kt` (`applyEdit`, `joinWithPrevious`, `removeItem`).
+- **Cause:** the join/remove shortcuts fired for any deletion that started at column 0 of a later item or inside its prefix, and they rebuilt the list from the OLD items. What the owner had just deleted was never looked at.
+- **Fix:** the shortcuts now run only for a one-character Backspace on a prefix, or for a deletion of newlines only. Every other deletion (a selection, a cut, a replace) is applied to the typed text and then re-read with `strip()` and redrawn, so deleted text cannot come back.
+- **Avoid next time:** a shortcut that rebuilds state from the old value must check that the edit really is the one it was written for.
