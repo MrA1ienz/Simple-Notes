@@ -43,6 +43,65 @@ class ListTextTest {
         assertEquals(body, ListText.parse(drawn, ListStyle.Bullets).joinToString("\n"))
     }
 
+    // ---------- Fix 4: Backspace on an item ----------
+
+    @Test
+    fun backspaceOnEmptyLastItemRemovesIt() {
+        val drawn = ListText.renderBody("a\n", ListStyle.Numbers) // "1. a\n2. "
+        val edit = ListText.applyEdit(drawn, "1. a\n2.", cursor = 6, style = ListStyle.Numbers)
+        assertEquals("1. a", edit.text)
+        assertEquals(4, edit.cursor)
+    }
+
+    @Test
+    fun backspaceOnEmptyMiddleItemRemovesIt() {
+        val drawn = ListText.renderBody("a\n\nc", ListStyle.Numbers) // "1. a\n2. \n3. c"
+        val edit = ListText.applyEdit(drawn, "1. a\n2.\n3. c", cursor = 7, style = ListStyle.Numbers)
+        assertEquals("1. a\n2. c", edit.text)
+        assertEquals(4, edit.cursor)
+        assertEquals("a\nc", ListText.parse(edit.text, ListStyle.Numbers).joinToString("\n"))
+    }
+
+    @Test
+    fun backspaceAtStartOfItemMergesBothItems() {
+        val drawn = ListText.renderBody("a\nb", ListStyle.Numbers) // "1. a\n2. b"
+        val edit = ListText.applyEdit(drawn, "1. a\n2.b", cursor = 7, style = ListStyle.Numbers)
+        assertEquals("1. ab", edit.text)
+        assertEquals(4, edit.cursor)
+    }
+
+    @Test
+    fun backspaceBeforeThePrefixJoinsTheLineAbove() {
+        val drawn = ListText.renderBody("a\nb", ListStyle.Numbers) // "1. a\n2. b"
+        val edit = ListText.applyEdit(drawn, "1. a2. b", cursor = 5, style = ListStyle.Numbers)
+        assertEquals("1. ab", edit.text)
+        assertEquals(4, edit.cursor)
+    }
+
+    @Test
+    fun typingKeepsThePrefixAndTheCursor() {
+        val edit = ListText.applyEdit("1. a", "1. ab", cursor = 5, style = ListStyle.Numbers)
+        assertEquals("1. ab", edit.text)
+        assertEquals(5, edit.cursor)
+    }
+
+    @Test
+    fun enterStartsANewItem() {
+        val edit = ListText.applyEdit("1. a", "1. a\n", cursor = 5, style = ListStyle.Numbers)
+        assertEquals("1. a\n2. ", edit.text)
+        assertEquals(8, edit.cursor)
+    }
+
+    @Test
+    fun backspaceOnEmptyBulletItemRemovesIt() {
+        val drawn = ListText.renderBody("a\n", ListStyle.Bullets) // "• a\n• "
+        val edit = ListText.applyEdit(drawn, "• a\n•", cursor = 5, style = ListStyle.Bullets)
+        assertEquals("• a", edit.text)
+        assertEquals(3, edit.cursor)
+    }
+
+    // ---------- Fix 3: strip needs the whole prefix ----------
+
     @Test
     fun stripNeedsTheFullPrefixWithItsSpace() {
         // A number with no space after the dot is not our prefix, so nothing is removed.

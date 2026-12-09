@@ -153,22 +153,22 @@ Updated for the full build (N0–N5). Nothing here has been tested on the phone 
 - **Last changed:** Phase N1.2
 
 ### app/src/main/java/dev/local/simplenotes/ui/write/ListText.kt
-- **Does:** list rules. `render` adds `1.` / `•`, `renderBody` draws a stored body, `strip` removes the one prefix of the current style, `parse` turns display text back into items, `prefixLength` measures a line's prefix. Numbering restarts at 1 after every edit (trap T6).
-- **Key parts:** `prefix`, `strip(line, style)`, `prefixLength(line, style)`, `renderBody`.
+- **Does:** list rules. `render` adds `1.` / `•`, `renderBody` draws a stored body, `strip` removes the one prefix of the current style, `parse` turns display text back into items, `prefixLength` measures a line's prefix, `applyEdit` reads one keystroke. Numbering restarts at 1 after every edit (trap T6).
+- **Key parts:** `prefix`, `strip(line, style)`, `prefixLength(line, style)`, `renderBody`, `applyEdit(current, next, cursor, style)` -> `ListEdit(text, cursor)`.
 - **Used by:** WriteScreen, WriteViewModel, BrowseScreen, ReadScreen.
-- **Watch out:** the stored body never contains prefixes. Numbers mode strips only `12. `, bullets mode only `• `. A typed `-5`, `*star` or `3.` is the owner's text and must stay (E-010).
-- **Last changed:** Phase N4.1, Review fix 3
+- **Watch out:** the stored body never contains prefixes. Numbers mode strips only `12. `, bullets mode only `• `. A typed `-5`, `*star` or `3.` is the owner's text and must stay (E-010). `applyEdit` must keep the owner's text and only move it between items (E-011).
+- **Last changed:** Phase N4.1, Review fixes 3–4
 
 ### app/src/test/java/dev/local/simplenotes/ui/write/ListTextTest.kt
-- **Does:** JVM checks for the list rules: `-5 degrees`, `* star`, `3. eggs` in bullets, `• dot` in numbers, an empty item, and a stored body that survives drawing and reading back.
+- **Does:** JVM checks for the list rules: `-5 degrees`, `* star`, `3. eggs` in bullets, `• dot` in numbers, an empty item, a stored body that survives drawing and reading back, and Backspace on an empty last item, an empty middle item, a join of two items, a join before the prefix, typing and Enter (14 checks).
 - **Uses:** `ListText`, `ListStyle`.
 - **Watch out:** runs on the JVM only (`./gradlew testDebugUnitTest`); it never touches a phone.
 
 ### app/src/main/java/dev/local/simplenotes/ui/write/WriteViewModel.kt
 - **Does:** holds heading, body (`TextFieldValue`), list mode, createdAt and the file id. Loads an existing note once, saves (blocking and background), toggles list mode, adds prefixes after a load.
-- **Key parts:** `unnamed` and `headingPlaceholder` — a quick note loads with an **empty** heading, and its date title is only grey placeholder text. `renderedStyle` + `ensureListRendered` draw the numbers/bullets once from the stored body.
+- **Key parts:** `unnamed` and `headingPlaceholder` — a quick note loads with an **empty** heading, and its date title is only grey placeholder text. `renderedStyle` + `ensureListRendered` draw the numbers/bullets once from the stored body. `onListBodyChange` delegates every keystroke to `ListText.applyEdit`.
 - **Watch out:** `id` is kept and updated after every save so an edit never makes a copy (T2). `createdAt` is kept too, so a quick note's date title never changes. Nothing the app generates is ever put into the heading field (E-009).
-- **Last changed:** Phase N1.1–N1.4, list mode N4.1, Review fixes 2–3
+- **Last changed:** Phase N1.1–N1.4, list mode N4.1, Review fixes 2–4
 
 ### app/src/main/java/dev/local/simplenotes/ui/write/WriteScreen.kt
 - **Does:** B1. Grid button (left), list button (right, filled when active), title field, hairline, body field, Save button. Auto-saves in `ON_STOP`.

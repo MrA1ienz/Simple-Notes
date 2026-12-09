@@ -1,8 +1,11 @@
-// List mode text rules: add, remove and renumber "1." / bullet prefixes.
+// List mode text rules: add, remove and renumber "1." / bullet prefixes, and read one edit.
 // The note body is always stored without prefixes; the screen adds them for display.
 package dev.local.simplenotes.ui.write
 
 import dev.local.simplenotes.data.settings.ListStyle
+
+/** New text and cursor after one edit in list mode. Both are ready for the text field. */
+data class ListEdit(val text: String, val cursor: Int)
 
 object ListText {
 
@@ -39,6 +42,107 @@ object ListText {
 
     /** Draws numbers or bullets on a stored, prefix-free body. */
     fun renderBody(body: String, style: ListStyle): String = render(fromBody(body), style)
+
+    /**
+     * Turns one edit in list mode into the new drawn text and the new cursor.
+     *
+     * Normal typing keeps every line's number or bullet, renumbered from 1. Deleting is read
+     * as an intent (E-011):
+     *  - deleting the newline between two lines, or text at the start of an item, joins that
+     *    item onto the one above it;
+     *  - damaging a line's prefix while nothing is left of the item ("", "2.", "•") removes
+     *    that item and puts the cursor at the end of the item above;
+     *  - anything else only edits the item's own text.
+     */
+    fun applyEdit(current: String, next: String, cursor: Int, style: ListStyle): ListEdit {
+        val oldLines = current.split("\n")
+        val oldItems = oldLines.map { strip(it, style) }
+        val start = commonPrefix(current, next)
+        val removed = current.substring(start, current.length - commonSuffix(current, next, start))
+        val inserted = next.substring(start, next.length - commonSuffix(current, next, start))
+
+        val lineIndex = current.take(start).count { it == '\n' }
+        val inLine = start - (current.lastIndexOf('\n', start - 1) + 1)
+        val prefixLen = prefixLength(oldLines[lineIndex.coerceIn(0, oldLines.size - 1)], style)
+
+        if (removed.isNotEmpty() && inserted.isEmpty()) {
+            if (removed.all { it == '\n' } && lineIndex < oldItems.size - 1) {
+                // The newline between two lines went: join the two items (drop the second prefix).
+                return joinWithPrevious(oldItems, lineIndex + 1, style)
+            }
+            if (inLine == 0 && lineIndex > 0 && removed.contains('\n')) {
+                return joinWithPrevious(oldItems, lineIndex, style)
+            }
+            if (inLine < prefixLen && lineIndex > 0) {
+                // The prefix of this line was hit: an empty item goes away, a full one joins above.
+                return if (oldItems[lineIndex].isEmpty()) {
+                    removeItem(oldItems, lineIndex, style)
+                } else {
+                    joinWithPrevious(oldItems, lineIndex, style)
+                }
+            }
+        }
+
+        // Typing, or a plain edit inside an item's own text: keep the structure, redraw prefixes.
+        val items = next.split("\n").map { strip(it, style) }
+        return ListEdit(render(items, style), cursorInRendered(items, next, cursor, style))
+    }
+
+    /** Where a cursor in the typed text belongs in the redrawn text. */
+    private fun cursorInRendered(
+        items: List<String>,
+        typed: String,
+        cursor: Int,
+        style: ListStyle,
+    ): Int {
+        val safe = cursor.coerceIn(0, typed.length)
+        val lineIndex = typed.take(safe).count { it == '\n' }
+        val lineStart = typed.lastIndexOf('\n', safe - 1) + 1
+        val line = typed.split("\n").getOrElse(lineIndex) { "" }
+        val inItem = (safe - lineStart - prefixLength(line, style)).coerceAtLeast(0)
+        return positionOf(items, style, lineIndex, inItem)
+    }
+
+    /** Offset of [offset] characters into item [index], measured in the drawn text. */
+    private fun positionOf(items: List<String>, style: ListStyle, index: Int, offset: Int): Int {
+        if (items.isEmpty()) return 0
+        val line = index.coerceIn(0, items.size - 1)
+        var pos = 0
+        for (i in 0 until line) pos += prefix(i, style).length + items[i].length + 1
+        return pos + prefix(line, style).length + offset.coerceIn(0, items[line].length)
+    }
+
+    /** Joins item [index] onto item [index] - 1; the cursor stays at the join. */
+    private fun joinWithPrevious(items: List<String>, index: Int, style: ListStyle): ListEdit {
+        val joined = items.toMutableList()
+        val above = joined[index - 1]
+        joined[index - 1] = above + joined[index]
+        joined.removeAt(index)
+        return ListEdit(render(joined, style), positionOf(joined, style, index - 1, above.length))
+    }
+
+    /** Drops one item and puts the cursor at the end of the item above it. */
+    private fun removeItem(items: List<String>, index: Int, style: ListStyle): ListEdit {
+        val left = items.toMutableList()
+        left.removeAt(index)
+        if (left.isEmpty()) left.add("")
+        val line = (index - 1).coerceIn(0, left.size - 1)
+        return ListEdit(render(left, style), positionOf(left, style, line, left[line].length))
+    }
+
+    private fun commonPrefix(current: String, next: String): Int {
+        var i = 0
+        while (i < current.length && i < next.length && current[i] == next[i]) i++
+        return i
+    }
+
+    private fun commonSuffix(current: String, next: String, from: Int): Int {
+        var end = 0
+        while (end < current.length - from && end < next.length - from &&
+            current[current.length - 1 - end] == next[next.length - 1 - end]
+        ) end++
+        return end
+    }
 
     private val NUMBER_PREFIX = Regex("^\\d+\\. ")
     private val BULLET_PREFIX = Regex("^\u2022 ")

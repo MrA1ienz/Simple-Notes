@@ -112,15 +112,14 @@ class WriteViewModel(
         }
     }
 
-    /** Handles typing in list mode: every line keeps its number or bullet, renumbered from 1. */
+    /**
+     * Handles one edit in list mode. Every line keeps its number or bullet, renumbered from 1.
+     * A damaged prefix is read as "delete this item" or "join it to the one above" (E-011).
+     */
     fun onListBodyChange(value: TextFieldValue, style: ListStyle) {
-        val items = ListText.parse(value.text, style)
-        val rendered = ListText.render(items, style)
-        val shift = rendered.length - value.text.length
-        val start = (value.selection.start + shift).coerceIn(0, rendered.length)
-        val end = (value.selection.end + shift).coerceIn(0, rendered.length)
+        val edit = ListText.applyEdit(body.text, value.text, value.selection.min, style)
         renderedStyle = style
-        body = TextFieldValue(rendered, TextRange(start, end))
+        body = TextFieldValue(edit.text, TextRange(edit.cursor.coerceIn(0, edit.text.length)))
     }
 
     /** Blocking save, meant for Dispatchers.IO. Returns the file ID, or null when nothing was saved. */

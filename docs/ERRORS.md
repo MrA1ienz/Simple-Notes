@@ -101,3 +101,10 @@ Never delete entries. Search this file before fixing a new error.
 - **Cause:** `strip` removed a number prefix **and then** a bullet prefix, and the bullet pattern also matched `-` and `*`. So text that only looked like a prefix was deleted. `ensureListRendered` also re-read the display text instead of the stored body.
 - **Fix:** `strip(line, style)` now removes exactly one prefix and only for the current style: numbers = `^\d+\. `, bullets = `^• `. `ensureListRendered` draws `ListText.renderBody` from the stored, prefix-free body, once per style (`renderedStyle`). JVM checks in `app/src/test/.../ListTextTest.kt`.
 - **Avoid next time:** a cleanup rule must match exactly what the app itself writes — no looser, and only for the style in use.
+
+## E-011 — 2026-12-09 — Review fix 4 — Backspace could not delete a list item
+- **Symptom:** in list mode, Backspace on an empty item (`2. `) did nothing: the number came back at once. Two items could not be joined either.
+- **Where:** `ui/write/WriteViewModel.kt` (`onListBodyChange`), `ui/write/ListText.kt`.
+- **Cause:** every keystroke was stripped and re-drawn, so a deleted prefix was put back immediately. The code never asked *what* the edit meant.
+- **Fix:** `ListText.applyEdit(current, next, cursor, style)` returns `ListEdit(text, cursor)` and reads the change: a damaged prefix (`2.` with no space, a lone `•`, nothing left) removes the item and puts the cursor at the end of the item above; text deleted at the start of an item (or the newline before it) joins it to the item above; anything else is normal typing with renumbering. `onListBodyChange` now only calls it.
+- **Avoid next time:** when the app re-draws what the owner types, read the edit first — a re-render that ignores intent undoes the owner's deletion.
