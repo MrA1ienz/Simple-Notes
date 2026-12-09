@@ -94,3 +94,10 @@ Never delete entries. Search this file before fixing a new error.
 - **Cause:** the loader put `note.title` — which for a quick note is only the generated date title — into the heading field. An empty heading means "unnamed", so the generated title looked like text the owner had typed.
 - **Fix:** an unnamed note now loads with an **empty** heading and keeps its `createdAt`, and the empty field shows the date title as grey placeholder text (`headingPlaceholder`). `unnamed` is set from `note.named`. A note becomes named only when a heading is actually typed.
 - **Avoid next time:** a value the app generates (a date title, a file name) must never be loaded into an input field, because the save code cannot tell it from user input.
+
+## E-010 — 2026-12-09 — Review fix 3 — list mode ate the owner's own text
+- **Symptom:** "-5 degrees" became "5 degrees", a line "* star" lost its star, and a bullet note reopened as "eggs" instead of "3. eggs".
+- **Where:** `ui/write/ListText.kt` (`strip`), `ui/write/WriteViewModel.kt` (`ensureListRendered`).
+- **Cause:** `strip` removed a number prefix **and then** a bullet prefix, and the bullet pattern also matched `-` and `*`. So text that only looked like a prefix was deleted. `ensureListRendered` also re-read the display text instead of the stored body.
+- **Fix:** `strip(line, style)` now removes exactly one prefix and only for the current style: numbers = `^\d+\. `, bullets = `^• `. `ensureListRendered` draws `ListText.renderBody` from the stored, prefix-free body, once per style (`renderedStyle`). JVM checks in `app/src/test/.../ListTextTest.kt`.
+- **Avoid next time:** a cleanup rule must match exactly what the app itself writes — no looser, and only for the style in use.

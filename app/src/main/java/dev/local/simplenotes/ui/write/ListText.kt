@@ -15,20 +15,31 @@ object ListText {
     fun render(items: List<String>, style: ListStyle): String =
         items.mapIndexed { index, item -> prefix(index, style) + item }.joinToString("\n")
 
-    /** Removes a leading "12. " or "• " so the body stays plain. */
-    fun strip(line: String): String {
-        val withoutNumber = NUMBER_PREFIX.replace(line, "")
-        return BULLET_PREFIX.replace(withoutNumber, "")
+    /**
+     * Removes the one prefix this app draws for [style], and nothing else.
+     * Numbers mode removes only "12. "; bullets mode removes only "• ".
+     * A "-", a "*" or a "3." typed by the owner is text, not a prefix (E-010).
+     */
+    fun strip(line: String, style: ListStyle): String = when (style) {
+        ListStyle.Numbers -> NUMBER_PREFIX.replace(line, "")
+        ListStyle.Bullets -> BULLET_PREFIX.replace(line, "")
+    }
+
+    /** Length of the prefix at the start of a displayed line, or 0 when the line has none. */
+    fun prefixLength(line: String, style: ListStyle): Int = when (style) {
+        ListStyle.Numbers -> NUMBER_PREFIX.find(line)?.value?.length ?: 0
+        ListStyle.Bullets -> BULLET_PREFIX.find(line)?.value?.length ?: 0
     }
 
     /** Turns edited display text back into plain items. Blank lines are kept as empty items. */
-    fun parse(text: String, style: ListStyle): List<String> = text.split("\n").map { strip(it) }
+    fun parse(text: String, style: ListStyle): List<String> = text.split("\n").map { strip(it, style) }
 
     /** Splits a stored body into list items. */
     fun fromBody(body: String): List<String> = body.split("\n")
 
+    /** Draws numbers or bullets on a stored, prefix-free body. */
     fun renderBody(body: String, style: ListStyle): String = render(fromBody(body), style)
 
-    private val NUMBER_PREFIX = Regex("^\\d{1,4}\\.\\s?")
-    private val BULLET_PREFIX = Regex("^[\\u2022\\-*]\\s?")
+    private val NUMBER_PREFIX = Regex("^\\d+\\. ")
+    private val BULLET_PREFIX = Regex("^\u2022 ")
 }

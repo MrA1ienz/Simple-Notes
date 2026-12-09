@@ -38,6 +38,9 @@ class WriteViewModel(
     /** True when the note on screen has no heading of its own (a "quick" note). */
     private var unnamed by mutableStateOf(false)
 
+    /** The style currently drawn in the body text, or null when the body has no prefixes. */
+    private var renderedStyle: ListStyle? = null
+
     private var loaded = false
 
     /**
@@ -79,6 +82,7 @@ class WriteViewModel(
         val plain = bodyForSave(style)
         val items = ListText.fromBody(plain).ifEmpty { listOf("") }
         listMode = !listMode
+        renderedStyle = if (listMode) style else null
         body = if (listMode) {
             val rendered = ListText.render(items, style)
             TextFieldValue(rendered, TextRange(rendered.length))
@@ -87,10 +91,22 @@ class WriteViewModel(
         }
     }
 
-    /** Adds the number/bullet prefixes after a list note is loaded from disk. Safe to call twice. */
+    /**
+     * Draws the numbers/bullets once after a list note is loaded, straight from the stored,
+     * prefix-free body (`ListText.renderBody`), never by re-reading its own display text.
+     * Safe to call twice; a change of list style re-draws from the plain items.
+     */
     fun ensureListRendered(style: ListStyle) {
         if (!listMode) return
-        val rendered = ListText.render(ListText.parse(body.text, style), style)
+        val previous = renderedStyle
+        if (previous == style) return
+        val plain = if (previous == null) {
+            body.text
+        } else {
+            ListText.parse(body.text, previous).joinToString("\n")
+        }
+        renderedStyle = style
+        val rendered = ListText.renderBody(plain, style)
         if (rendered != body.text) {
             body = TextFieldValue(rendered, TextRange(rendered.length))
         }
@@ -103,6 +119,7 @@ class WriteViewModel(
         val shift = rendered.length - value.text.length
         val start = (value.selection.start + shift).coerceIn(0, rendered.length)
         val end = (value.selection.end + shift).coerceIn(0, rendered.length)
+        renderedStyle = style
         body = TextFieldValue(rendered, TextRange(start, end))
     }
 

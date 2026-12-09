@@ -22,6 +22,7 @@ Android Gradle Plugin · Kotlin Compose compiler plugin. (**No KSP**, because th
 | `androidx.datastore:datastore-preferences` | Theme + list style |
 | `org.jetbrains.kotlinx:kotlinx-coroutines-android` | Saving files off the main thread |
 | Debug only: `androidx.compose.ui:ui-tooling` | Previews |
+| Test only: `junit:junit` | JVM checks of the list rules (`./gradlew testDebugUnitTest`). Approved by the owner in the code review (Fix 3). Never shipped in the app |
 
 ## 4. Bundled files
 Inter font (Regular, Medium, Light) in `res/font/`. Outline icons as vector drawables in `res/drawable/` (grid, list, settings, back, edit, share, app icon). No `material-icons-extended`.
@@ -33,7 +34,7 @@ Note files (`Context.filesDir`), sharing (`Intent.ACTION_SEND`, `text/plain`). D
 **None.** No internet and no storage permission (the app's private folder needs none).
 
 ## 7. Explicitly NOT used
-Room/SQLite, Hilt/Koin, Firebase, any internet library, XML layouts, JUnit (no test dependency is committed).
+Room/SQLite, Hilt/Koin, Firebase, any internet library, XML layouts. JUnit is here **only** as `testImplementation` for JVM checks of pure Kotlin logic; no instrumented or Compose UI test library.
 
 ## Chosen versions (filled in by the AI in Phase N0)
 
@@ -54,5 +55,6 @@ Room/SQLite, Hilt/Koin, Firebase, any internet library, XML layouts, JUnit (no t
 | kotlinx-coroutines-android | 1.11.0 |
 | build-tools | 37.0.0 |
 | JDK | 21 |
+| JUnit | 4.13.2 (test only) |
 
 If the laptop installed a different newest platform, change `compileSdk` / `compileSdkMinor` / `targetSdk` in `app/build.gradle.kts` to match, and record it here.

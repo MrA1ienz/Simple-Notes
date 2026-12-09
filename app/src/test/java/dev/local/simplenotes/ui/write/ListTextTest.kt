@@ -1,0 +1,53 @@
+// JVM checks for the list rules: only this app's own prefix is removed, the owner's text stays.
+// Run with: ./gradlew testDebugUnitTest
+package dev.local.simplenotes.ui.write
+
+import dev.local.simplenotes.data.settings.ListStyle
+import org.junit.Assert.assertEquals
+import org.junit.Test
+
+class ListTextTest {
+
+    // ---------- Fix 3: strip removes only the current style's prefix ----------
+
+    @Test
+    fun numbersModeKeepsMinusText() {
+        assertEquals("-5 degrees", ListText.strip("1. -5 degrees", ListStyle.Numbers))
+    }
+
+    @Test
+    fun bulletsModeKeepsStarText() {
+        assertEquals("* star", ListText.strip("\u2022 * star", ListStyle.Bullets))
+    }
+
+    @Test
+    fun bulletsModeKeepsNumberText() {
+        assertEquals("3. eggs", ListText.strip("\u2022 3. eggs", ListStyle.Bullets))
+    }
+
+    @Test
+    fun numbersModeKeepsBulletText() {
+        assertEquals("\u2022 dot", ListText.strip("1. \u2022 dot", ListStyle.Numbers))
+    }
+
+    @Test
+    fun emptyItemIsKept() {
+        assertEquals(listOf("a", "", "c"), ListText.parse("1. a\n2. \n3. c", ListStyle.Numbers))
+        assertEquals("1. a\n2. \n3. c", ListText.renderBody("a\n\nc", ListStyle.Numbers))
+    }
+
+    @Test
+    fun storedBodyIsNotChangedByRenderingAndParsing() {
+        val body = "-5 degrees\n* star\n3. eggs\n\u2022 dot\n"
+        val drawn = ListText.renderBody(body, ListStyle.Bullets)
+        assertEquals(body, ListText.parse(drawn, ListStyle.Bullets).joinToString("\n"))
+    }
+
+    @Test
+    fun stripNeedsTheFullPrefixWithItsSpace() {
+        // A number with no space after the dot is not our prefix, so nothing is removed.
+        assertEquals("2.eggs", ListText.strip("2.eggs", ListStyle.Numbers))
+        assertEquals("-5", ListText.strip("-5", ListStyle.Numbers))
+        assertEquals("* star", ListText.strip("* star", ListStyle.Bullets))
+    }
+}

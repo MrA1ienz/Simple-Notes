@@ -37,15 +37,15 @@ Updated for the full build (N0–N5). Nothing here has been tested on the phone 
 - **Last changed:** Phase N0.1
 
 ### gradle/libs.versions.toml
-- **Does:** the single place for versions: AGP 9.5.3, Kotlin 2.2.10, Compose BOM 2026.12.00, lifecycle 2.11.1, navigation 2.10.2, DataStore 1.3.0, coroutines 1.11.0.
+- **Does:** the single place for versions: AGP 9.5.3, Kotlin 2.2.10, Compose BOM 2026.12.00, lifecycle 2.11.1, navigation 2.10.2, DataStore 1.3.0, coroutines 1.11.0, JUnit 4.13.2 (JVM checks only).
 - **Used by:** both build files and `app/build.gradle.kts`.
 - **Watch out:** only libraries from `docs/DEPENDENCIES.md` may be added.
 - **Last changed:** Phase N0.1
 
 ### app/build.gradle.kts
-- **Does:** app module setup: namespace and applicationId `dev.local.simplenotes`, `compileSdk 37` with `compileSdkMinor = 2`, `targetSdk 37`, `minSdk 33`, Compose on, all dependencies.
+- **Does:** app module setup: namespace and applicationId `dev.local.simplenotes`, `compileSdk 37` with `compileSdkMinor = 2`, `targetSdk 37`, `minSdk 33`, Compose on, all dependencies, `testImplementation(libs.junit)`.
 - **Watch out:** Compose 1.13.x refuses anything below API 37.1, so the minor version must stay.
-- **Last changed:** Phase N0.1
+- **Last changed:** Phase N0.1, JUnit added in Review fix 3
 
 ### app/src/main/AndroidManifest.xml
 - **Does:** one activity, no permissions, black window theme, application class.
@@ -153,16 +153,22 @@ Updated for the full build (N0–N5). Nothing here has been tested on the phone 
 - **Last changed:** Phase N1.2
 
 ### app/src/main/java/dev/local/simplenotes/ui/write/ListText.kt
-- **Does:** list rules. `render` adds `1.` / `•`, `parse` strips them, `strip` removes one prefix. Numbering restarts at 1 after every edit (trap T6).
+- **Does:** list rules. `render` adds `1.` / `•`, `renderBody` draws a stored body, `strip` removes the one prefix of the current style, `parse` turns display text back into items, `prefixLength` measures a line's prefix. Numbering restarts at 1 after every edit (trap T6).
+- **Key parts:** `prefix`, `strip(line, style)`, `prefixLength(line, style)`, `renderBody`.
 - **Used by:** WriteScreen, WriteViewModel, BrowseScreen, ReadScreen.
-- **Watch out:** the stored body never contains prefixes.
-- **Last changed:** Phase N4.1
+- **Watch out:** the stored body never contains prefixes. Numbers mode strips only `12. `, bullets mode only `• `. A typed `-5`, `*star` or `3.` is the owner's text and must stay (E-010).
+- **Last changed:** Phase N4.1, Review fix 3
+
+### app/src/test/java/dev/local/simplenotes/ui/write/ListTextTest.kt
+- **Does:** JVM checks for the list rules: `-5 degrees`, `* star`, `3. eggs` in bullets, `• dot` in numbers, an empty item, and a stored body that survives drawing and reading back.
+- **Uses:** `ListText`, `ListStyle`.
+- **Watch out:** runs on the JVM only (`./gradlew testDebugUnitTest`); it never touches a phone.
 
 ### app/src/main/java/dev/local/simplenotes/ui/write/WriteViewModel.kt
 - **Does:** holds heading, body (`TextFieldValue`), list mode, createdAt and the file id. Loads an existing note once, saves (blocking and background), toggles list mode, adds prefixes after a load.
-- **Key parts:** `unnamed` and `headingPlaceholder` — a quick note loads with an **empty** heading, and its date title is only grey placeholder text.
+- **Key parts:** `unnamed` and `headingPlaceholder` — a quick note loads with an **empty** heading, and its date title is only grey placeholder text. `renderedStyle` + `ensureListRendered` draw the numbers/bullets once from the stored body.
 - **Watch out:** `id` is kept and updated after every save so an edit never makes a copy (T2). `createdAt` is kept too, so a quick note's date title never changes. Nothing the app generates is ever put into the heading field (E-009).
-- **Last changed:** Phase N1.1–N1.4, list mode N4.1, Review fix 2
+- **Last changed:** Phase N1.1–N1.4, list mode N4.1, Review fixes 2–3
 
 ### app/src/main/java/dev/local/simplenotes/ui/write/WriteScreen.kt
 - **Does:** B1. Grid button (left), list button (right, filled when active), title field, hairline, body field, Save button. Auto-saves in `ON_STOP`.
