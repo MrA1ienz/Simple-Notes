@@ -185,9 +185,17 @@ Updated for the full build (N0–N5). Nothing here has been tested on the phone 
 - **Last changed:** Phase N2.1–N2.4, Review fix 6
 
 ### app/src/main/java/dev/local/simplenotes/ui/browse/BrowseScreen.kt
-- **Does:** B2. Segmented Named/Quick pills, settings button, day headings, 2-column cards (title + 3-line preview), long-press panel with Rename / Delete, rename dialog, delete confirmation.
-- **Watch out:** reloads on `ON_RESUME` so new notes appear; list previews use the chosen list style.
-- **Last changed:** Phase N2.1–N2.4
+- **Does:** B2. Segmented Named/Quick pills, settings button, date headings, 2-column cards (title + 3-line preview), and the three dialog states (action / rename / delete), which it hands to `BrowseDialogs.kt`.
+- **Key parts:** `NoteCard`; `groups = vm.groups(notes, named)`; keys `head-<label>` and note id.
+- **Watch out:** reloads on `ON_RESUME` so new notes appear; list previews use the chosen list style. Keep this file and `BrowseDialogs.kt` under ~300 lines.
+- **Last changed:** Phase N2.1–N2.4, Review housekeeping
+
+### app/src/main/java/dev/local/simplenotes/ui/browse/BrowseDialogs.kt
+- **Does:** the three dialogs of B2: `ActionPanel` (long-press: Rename / Delete), `RenameDialog` and `ConfirmDeleteDialog`. All are `internal`, so they stay inside this module.
+- **Uses:** `LocalAppColors`, `PanelBox`, Material 3 `AlertDialog`.
+- **Used by:** `BrowseScreen`.
+- **Watch out:** no saving happens here; the screen calls `vm.rename` / `vm.delete`.
+- **Last changed:** Review housekeeping (moved out of `BrowseScreen.kt`)
 
 ### app/src/main/java/dev/local/simplenotes/ui/read/ReadScreen.kt
 - **Does:** B4. Back, Edit, title, timestamp, hairline, body (list notes show numbers/bullets), centred Share button that opens `ACTION_SEND` with `text/plain`.

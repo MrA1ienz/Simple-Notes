@@ -35,6 +35,8 @@ Never add a new library without asking first. **`docs/DEPENDENCIES.md` is the co
 ```
 app/src/main/java/dev/local/simplenotes/
   MainActivity.kt
+  SimpleNotesApplication.kt   application class (starts the container)
+  AppGraph.kt                 app container, no DI library
   ui/theme/        AMOLED / Dark / Light
   ui/write/        B1 (write) + B3 list button
   ui/browse/       B2 (saved notes grid)

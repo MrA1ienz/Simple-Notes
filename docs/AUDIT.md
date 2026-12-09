@@ -6,6 +6,20 @@ Newest entry at the **top**. One entry per task. When a phase is finished, repla
 
 ## Log
 
+## 2026-12-09 — Code review fixes 1–6 + housekeeping
+- **Asked:** fix six bugs from a code review, one at a time, each with a clean `assembleDebug`, an ERRORS entry and a FUNCTION update; then split `BrowseScreen.kt`, finish the AGENTS.md layout and log it here. Never change the note file format (SN1).
+- **Did:**
+  1. `MainActivity`: `startDestination = "write?noteId={noteId}"`, graph route `root`, `goToBrowse()` pops to `graph.id` (E-008).
+  2. `WriteViewModel`: a quick note loads with an empty heading + date-title placeholder, `createdAt` kept (E-009).
+  3. `ListText.strip(line, style)` removes only the current style's prefix; `ensureListRendered` draws from the stored body (E-010).
+  4. `ListText.applyEdit` reads one keystroke: damaged prefix deletes the item, Backspace at the start of an item joins it above (E-011).
+  5. `MainActivity.onRestart` → wait for `NoteRepository.awaitBackgroundSaves()`, new `noteSession` key, fresh B1 with an empty back stack (E-012).
+  6. `BrowseViewModel.groups` groups by `LocalDate`; `NoteFormat.dayHeading` adds the year when it is not this year (E-013).
+- **Why this way:** the note format, the file names and the folder stay exactly as they were, so notes already on the phone keep working. Every fix keeps its rule in one place: routes in constants, list rules in `ListText`, date labels in `NoteFormat`.
+- **Also:** `BrowseScreen.kt` split into `BrowseScreen.kt` (217 lines) + `BrowseDialogs.kt` (141 lines); `AGENTS.md` §3 now shows `AppGraph.kt` and `SimpleNotesApplication.kt`; JUnit 4.13.2 added as `testImplementation` for JVM checks (owner's request in Fix 3, see DEPENDENCIES.md).
+- **Test:** `./gradlew assembleDebug` after every fix → BUILD SUCCESSFUL. `./gradlew testDebugUnitTest` → 14/14 checks on the JVM. **Nothing has been tested on the phone.**
+- **Commit:** `Fix 1: navigation start destination` … `Fix 6: date groups use the real date`, then `Review housekeeping`.
+
 ## 2026-12-09 — Phase N5.3 — Full build, docs and checklist
 - **Asked:** build every phase N0–N5 in one run, do not stop for testing.
 - **Did:** settings screen (theme + list style), `MainActivity` navigation for all four destinations, `docs/TEST-CHECKLIST.md`, all five docs updated, FUNCTION entries for every file.
