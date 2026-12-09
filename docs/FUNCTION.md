@@ -1,28 +1,194 @@
 # FUNCTION — what every file does
 
 Purpose: the AI reads this **instead of re-reading all the code**. It must stay accurate.
-Update it in every task, for every file created, changed, renamed or deleted (AGENTS.md §6).
+Updated for the full build (N0–N5). Nothing here has been tested on the phone yet.
 
 ## Entry format (copy for each file)
 
 ```
-### app/src/main/java/dev/local/simplenotes/ui/write/WriteScreen.kt
-- **Does:** draws B1: heading, line, body, Save / List / go-to-B2 buttons.
-- **Key parts:** `WriteScreen()` composable; `HeadingField()`; `BodyField()`.
-- **Uses:** WriteViewModel (state), NoteRepository (files).
-- **Used by:** MainActivity (start page).
-- **Data:** reads theme + list style from SettingsRepository.
-- **Watch out:** must stay under 300 lines; auto-save runs when the screen is left (ON_STOP).
-- **Last changed:** Phase 1.2
+### path
+- **Does:** one line.
+- **Key parts:** names worth knowing.
+- **Uses:** other files.
+- **Used by:** other files.
+- **Watch out:** traps.
+- **Last changed:** Phase X.Y
 ```
-
-Keep each entry short (3–8 lines). Group by folder, in the same order as AGENTS.md §3.
 
 ---
 
 ## Build & config files
-_(none yet; Phase 0 adds settings.gradle.kts, build.gradle.kts, gradle/libs.versions.toml, AndroidManifest.xml …)_
+
+### settings.gradle.kts
+- **Does:** declares the `:app` module, Google + Maven Central repositories, and `FAIL_ON_PROJECT_REPOS`.
+- **Uses:** `gradle/libs.versions.toml` (through plugins), AGP.
+- **Watch out:** repository list must stay Google-first, or AGP resolves from the wrong place.
+- **Last changed:** Phase N0.1
+
+### build.gradle.kts (root)
+- **Does:** declares the Android application and Compose compiler plugins with `apply false`.
+- **Uses:** `gradle/libs.versions.toml`.
+- **Watch out:** AGP 9 has built-in Kotlin, so `org.jetbrains.kotlin.android` is deliberately **not** used.
+- **Last changed:** Phase N0.1
+
+### gradle.properties
+- **Does:** JVM memory, parallel builds, AndroidX flag, non-transitive R class.
+- **Watch out:** `-Xmx1536m` keeps the build inside a 4 GB machine; raise it on a big laptop.
+- **Last changed:** Phase N0.1
+
+### gradle/libs.versions.toml
+- **Does:** the single place for versions: AGP 9.5.3, Kotlin 2.2.10, Compose BOM 2026.12.00, lifecycle 2.11.1, navigation 2.10.2, DataStore 1.3.0, coroutines 1.11.0.
+- **Used by:** both build files and `app/build.gradle.kts`.
+- **Watch out:** only libraries from `docs/DEPENDENCIES.md` may be added.
+- **Last changed:** Phase N0.1
+
+### app/build.gradle.kts
+- **Does:** app module setup: namespace and applicationId `dev.local.simplenotes`, `compileSdk 37` with `compileSdkMinor = 2`, `targetSdk 37`, `minSdk 33`, Compose on, all dependencies.
+- **Watch out:** Compose 1.13.x refuses anything below API 37.1, so the minor version must stay.
+- **Last changed:** Phase N0.1
+
+### app/src/main/AndroidManifest.xml
+- **Does:** one activity, no permissions, black window theme, application class.
+- **Watch out:** never add INTERNET; the app must stay offline.
+- **Last changed:** Phase N1.2
+
+### app/src/main/res/values/strings.xml
+- **Does:** the app name.
+- **Last changed:** Phase N0.1
+
+### app/src/main/res/values/themes.xml
+- **Does:** `Theme.SimpleNotes` (no action bar, black window, transparent system bars) so the start is already AMOLED black.
+- **Last changed:** Phase N0.1
+
+### app/src/main/res/drawable/ic_app_icon.xml
+- **Does:** the launcher icon: black square with five white lines (a note).
+- **Last changed:** Phase N0.1
+
+### app/src/main/res/drawable/ic_grid.xml
+- **Does:** 24dp grid icon (saved-notes button on B1).
+- **Used by:** WriteScreen. **Last changed:** Phase N1.2
+
+### app/src/main/res/drawable/ic_list.xml
+- **Does:** 24dp numbered-list icon (list-mode button on B1).
+- **Used by:** WriteScreen. **Last changed:** Phase N1.2
+
+### app/src/main/res/drawable/ic_settings.xml
+- **Does:** 24dp gear icon (Settings button on B2).
+- **Used by:** BrowseScreen. **Last changed:** Phase N2.3
+
+### app/src/main/res/drawable/ic_back.xml
+- **Does:** 24dp back arrow (B4 and Settings).
+- **Used by:** ReadScreen, SettingsScreen. **Last changed:** Phase N3.1
+
+### app/src/main/res/drawable/ic_edit.xml
+- **Does:** 24dp pencil icon (Edit on B4).
+- **Used by:** ReadScreen. **Last changed:** Phase N3.2
+
+### app/src/main/res/drawable/ic_share.xml
+- **Does:** 24dp share icon (Share button on B4).
+- **Used by:** ReadScreen. **Last changed:** Phase N3.2
+- **Watch out:** tint comes from Compose, never from the XML.
+
+### app/src/main/res/font/inter_light.ttf
+- **Does:** Inter Light (300). **Used by:** `ui/theme/Theme.kt`. **Last changed:** Phase N0.1
+
+### app/src/main/res/font/inter_regular.ttf
+- **Does:** Inter Regular (400). **Used by:** `ui/theme/Theme.kt`. **Last changed:** Phase N0.1
+
+### app/src/main/res/font/inter_medium.ttf
+- **Does:** Inter Medium (500). **Used by:** `ui/theme/Theme.kt`. **Last changed:** Phase N0.1
+- **Watch out:** the font is bundled, so the app needs no network.
 
 ## Kotlin source
-_(none yet)_
 
+### app/src/main/java/dev/local/simplenotes/SimpleNotesApplication.kt
+- **Does:** Application class. Calls `AppGraph.init(this)` once.
+- **Used by:** AndroidManifest.
+- **Last changed:** Phase N1.1
+
+### app/src/main/java/dev/local/simplenotes/AppGraph.kt
+- **Does:** tiny hand-made container holding the one `NoteRepository` and the one `SettingsRepository`.
+- **Used by:** every screen and ViewModel.
+- **Watch out:** no DI library. `init` is safe to call twice.
+- **Last changed:** Phase N1.1
+
+### app/src/main/java/dev/local/simplenotes/MainActivity.kt
+- **Does:** single activity. Reads the theme from DataStore, hosts the NavHost: `write?noteId=`, `browse`, `read/{noteId}`, `settings`.
+- **Key parts:** `goToBrowse()` clears the back stack so B1 is always fresh on the next open.
+- **Watch out:** the write route must keep the `noteId` argument nullable, or a new note cannot open.
+- **Last changed:** Phase N5.3
+
+### app/src/main/java/dev/local/simplenotes/data/notes/Note.kt
+- **Does:** the note model: id (file name), title, body, createdAt, modifiedAt, named, isList, `isEmpty`.
+- **Used by:** repository, all screens.
+- **Last changed:** Phase N1.1
+
+### app/src/main/java/dev/local/simplenotes/data/notes/NoteFormat.kt
+- **Does:** the note file format. Writes the `SN1` header (title, created, modified, named, list, `--`) and reads it back. Also date helpers: `defaultTitle`, `fullDate`, `dayHeading`.
+- **Watch out:** **format is locked after N1.** Files without the header are still read as plain text, so older notes never break.
+- **Last changed:** Phase N1.1 (date group headings used from N2.2)
+
+### app/src/main/java/dev/local/simplenotes/data/notes/NoteRepository.kt
+- **Does:** saves, loads, lists, renames and deletes note files in `filesDir/notes/`. `save` overwrites the same file when an id is given (no duplicate). `rename` writes the new file first, then deletes the old one. `saveInBackground` writes off the main thread and reports the saved id.
+- **Key parts:** `uniqueName()` = safe title + unique suffix; `writeAtomically()` = temp file then rename.
+- **Watch out:** empty notes are never written (trap T5); file names are made safe (T3) and unique (T4).
+- **Last changed:** Phase N1.1, background callback in N1.4, rename in N2.4
+
+### app/src/main/java/dev/local/simplenotes/data/settings/SettingsRepository.kt
+- **Does:** DataStore (Preferences) for theme (AMOLED/Dark/Light) and list style (numbers/bullets), plus the `AppSettings` data class and the two enums.
+- **Used by:** theme, settings screen, browse cards, read view.
+- **Last changed:** Phase N5.1 / N5.2
+
+### app/src/main/java/dev/local/simplenotes/ui/theme/Color.kt
+- **Does:** the three palettes from docs/UI.md as `AppColors` objects: AMOLED, Dark, Light.
+- **Last changed:** Phase N1.2
+
+### app/src/main/java/dev/local/simplenotes/ui/theme/Theme.kt
+- **Does:** Inter type scale, `SimpleNotesTheme(themeMode)`, `LocalAppColors`.
+- **Watch out:** Material 3 colours are only a thin mapping; screens must read `LocalAppColors`.
+- **Last changed:** Phase N1.2
+
+### app/src/main/java/dev/local/simplenotes/ui/theme/Common.kt
+- **Does:** shared pieces: `TopIconButton`, `HairlineDivider`, `FilledButton`, `OutlineButton`, `SegmentedPills`, `SectionLabel`, `PanelBox`.
+- **Last changed:** Phase N1.2
+
+### app/src/main/java/dev/local/simplenotes/ui/write/ListText.kt
+- **Does:** list rules. `render` adds `1.` / `•`, `parse` strips them, `strip` removes one prefix. Numbering restarts at 1 after every edit (trap T6).
+- **Used by:** WriteScreen, WriteViewModel, BrowseScreen, ReadScreen.
+- **Watch out:** the stored body never contains prefixes.
+- **Last changed:** Phase N4.1
+
+### app/src/main/java/dev/local/simplenotes/ui/write/WriteViewModel.kt
+- **Does:** holds heading, body (`TextFieldValue`), list mode, createdAt and the file id. Loads an existing note once, saves (blocking and background), toggles list mode, adds prefixes after a load.
+- **Watch out:** `id` is kept and updated after every save so an edit never makes a copy (T2).
+- **Last changed:** Phase N1.1–N1.4, list mode N4.1
+
+### app/src/main/java/dev/local/simplenotes/ui/write/WriteScreen.kt
+- **Does:** B1. Grid button (left), list button (right, filled when active), title field, hairline, body field, Save button. Auto-saves in `ON_STOP`.
+- **Uses:** WriteViewModel, NoteRepository (through the VM), ListText.
+- **Watch out:** auto-save on `ON_STOP`, never `onDestroy` (T1). Empty notes are skipped.
+- **Last changed:** Phase N1.2–N1.4, N4.1–N4.2
+
+### app/src/main/java/dev/local/simplenotes/ui/browse/BrowseViewModel.kt
+- **Does:** note list state, Named/Quick filter, refresh, rename, delete, and `groups()` which groups notes by day, newest first.
+- **Last changed:** Phase N2.1–N2.4
+
+### app/src/main/java/dev/local/simplenotes/ui/browse/BrowseScreen.kt
+- **Does:** B2. Segmented Named/Quick pills, settings button, day headings, 2-column cards (title + 3-line preview), long-press panel with Rename / Delete, rename dialog, delete confirmation.
+- **Watch out:** reloads on `ON_RESUME` so new notes appear; list previews use the chosen list style.
+- **Last changed:** Phase N2.1–N2.4
+
+### app/src/main/java/dev/local/simplenotes/ui/read/ReadScreen.kt
+- **Does:** B4. Back, Edit, title, timestamp, hairline, body (list notes show numbers/bullets), centred Share button that opens `ACTION_SEND` with `text/plain`.
+- **Watch out:** Share sends title + body as plain text (T7).
+- **Last changed:** Phase N3.1–N3.2
+
+### app/src/main/java/dev/local/simplenotes/ui/settings/SettingsScreen.kt
+- **Does:** Settings. Back + title, APPEARANCE panel with theme pills, LISTS panel with list-style pills. Writes straight to DataStore, so a change is saved at once.
+- **Last changed:** Phase N5.1–N5.2
+
+## Docs
+
+### docs/TEST-CHECKLIST.md
+- **Does:** one combined manual checklist for every roadmap step plus the five extra checks the owner asked for.
+- **Last changed:** Phase N5.3

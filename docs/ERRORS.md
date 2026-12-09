@@ -31,4 +31,52 @@ Never delete entries. Search this file before fixing a new error.
 ---
 
 ## Error log
-_(none yet)_
+
+## E-001 — 2026-12-09 — Phase N1.1 — TextFieldValue not found
+- **Symptom:** `e: WriteViewModel.kt: Unresolved reference 'TextFieldValue'` (43 errors, all from this one).
+- **Where:** `./gradlew assembleDebug`, `ui/write/WriteViewModel.kt` and `WriteScreen.kt`.
+- **Cause:** wrong import package. `TextFieldValue` lives in `androidx.compose.ui.text.input`, not `androidx.compose.ui.text`.
+- **Fix:** changed the import in `WriteViewModel.kt` and added the same import to `WriteScreen.kt`.
+- **Avoid next time:** `TextRange` is in `androidx.compose.ui.text`; `TextFieldValue` is in `androidx.compose.ui.text.input`.
+
+## E-002 — 2026-12-09 — Phase N1.2 — findStartDestination not found
+- **Symptom:** `Unresolved reference 'findStartDestination'` and `Cannot access 'var inclusive': it is private in 'NavOptionsBuilder'`.
+- **Where:** `MainActivity.kt`, `goToBrowse()`.
+- **Cause:** `findStartDestination` is an extension on `NavGraph.Companion`; the wrong import made the whole `popUpTo` call mis-resolve.
+- **Fix:** `import androidx.navigation.NavGraph.Companion.findStartDestination`.
+- **Avoid next time:** one unresolved symbol can cause a second, unrelated-looking error in the same statement.
+
+## E-003 — 2026-12-09 — Phase N0.1 — Compose needs a newer compileSdk
+- **Symptom:** `Dependency 'androidx.compose.foundation:foundation-layout-android:1.13.1' requires ... compile against version 37.1 or later ... :app is currently compiled against android-37.0.`
+- **Where:** `./gradlew assembleDebug`, task `:app:checkDebugAarMetadata`.
+- **Cause:** Compose BOM 2026.12.00 is built against API 37.1; the SDK only had `platforms;android-37.0`.
+- **Fix:** installed `platforms;android-37.2` and added `compileSdkMinor = 2` next to `compileSdk = 37` in `app/build.gradle.kts` (targetSdk stays 37).
+- **Avoid next time:** when an AAR says "compile against 37.1", install the minor platform, not just the next whole number.
+
+## E-004 — 2026-12-09 — Phase N0.1 — sdkmanager installed nothing
+- **Symptom:** `Warning: Failed to find package 'build-tools;37.1.0'` and the platform was not installed.
+- **Where:** `sdkmanager "platforms;android-37.2" "build-tools;37.1.0"`.
+- **Cause:** one unknown package makes sdkmanager fail the whole command, so the valid package was skipped too.
+- **Fix:** installed each package in its own command. Build-tools 37.0.0 is enough for compileSdk 37.
+- **Avoid next time:** run `sdkmanager --list | grep build-tools` before choosing a build-tools version.
+
+## E-005 — 2026-12-09 — Phase N0.1 — Gradle wrapper task failed
+- **Symptom:** `Directory '/tmp/wrap' does not contain a Gradle build.`
+- **Where:** `gradle wrapper --gradle-version 9.9.3` in an empty folder.
+- **Cause:** `wrapper` is a task of a Gradle build, and the folder had no settings file.
+- **Fix:** created an empty `settings.gradle.kts`, ran `gradle wrapper` there, then copied `gradlew`, `gradlew.bat` and `gradle/wrapper/` into the project.
+- **Avoid next time:** the project must have a settings file before any Gradle task runs.
+
+## E-006 — 2026-12-09 — Phase N5.3 — Gradle daemon disappeared
+- **Symptom:** `Gradle build daemon disappeared unexpectedly (it may have been killed or may have crashed)` during `testDebugUnitTest`.
+- **Where:** a copy of the project used for a throwaway logic test.
+- **Cause:** not enough memory: a 2 GB Gradle heap plus a 1.5 GB Kotlin daemon on a 4 GB machine.
+- **Fix:** stopped the old daemons and ran again with `-Xmx1100m --no-daemon`. The real project keeps `-Xmx1536m`.
+- **Avoid next time:** on a small machine, use `./gradlew --stop` before a long build and keep one build at a time.
+
+## E-007 — 2026-12-09 — Phase N5.3 — `docs/ui/` pictures are missing
+- **Symptom:** `docs/ui/` contains only `.keep`; N01–N06.png do not exist.
+- **Where:** `docs/ui/`.
+- **Cause:** the pictures were never added to the kit that was handed over.
+- **Fix:** none possible here. Every screen was built from `docs/UI.md` plus the six Stitch HTML sheets in `refrence/`, which show the same layout. **Not a crash; the owner may still add the pictures.**
+- **Avoid next time:** check `docs/ui/` before the first screen task.
