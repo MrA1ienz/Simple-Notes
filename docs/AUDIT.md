@@ -6,6 +6,16 @@ Newest entry at the **top**. One entry per task. When a phase is finished, repla
 
 ## Log
 
+## 2026-12-09 — Re-review fixes A–C
+- **Asked:** fix three bugs found in the review fixes, one at a time, each with `assembleDebug`, `./gradlew test`, an ERRORS entry and a FUNCTION update. Never change the SN1 note file format.
+- **Did:**
+  A. `ListText.applyEdit`: a one-character Backspace on the prefix of the **first** item keeps the text and only redraws the prefix; an empty first item is dropped, and one empty item stays if it is the only one (E-014).
+  B. The join/remove shortcuts now run only for a one-character Backspace on a prefix or a deletion of newlines only. Every other deletion (selection, cut, replace) is applied to the typed text and re-read, so deleted text cannot come back (E-015).
+  C. `sessionKey` / `noteSession` removed. A blank note comes from a **new back stack entry**, which has its own ViewModelStore, so rotation after a reopen keeps the text (E-016).
+- **Why this way:** the note format, the file names and the storage code are untouched. Each rule now lives in one place: list edits in `ListText.applyEdit`, fresh-note state in the navigation entry.
+- **Test:** `./gradlew assembleDebug` and `./gradlew test` after every fix → BUILD SUCCESSFUL, 22/22 JVM checks. **Nothing has been tested on the phone.**
+- **Commit:** `Fix A: first list item Backspace`, `Fix B: deleted selection stays deleted`, `Fix C: rotation keeps the note`.
+
 ## 2026-12-09 — Code review fixes 1–6 + housekeeping
 - **Asked:** fix six bugs from a code review, one at a time, each with a clean `assembleDebug`, an ERRORS entry and a FUNCTION update; then split `BrowseScreen.kt`, finish the AGENTS.md layout and log it here. Never change the note file format (SN1).
 - **Did:**
