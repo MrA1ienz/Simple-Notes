@@ -5,7 +5,7 @@ package dev.local.simplenotes.ui.write
 import dev.local.simplenotes.data.settings.ListStyle
 
 /** New text and cursor after one edit in list mode. Both are ready for the text field. */
-data class ListEdit(val text: String, val cursor: Int)
+data class ListEdit(val text: String, val cursor: Int, val endList: Boolean = false)
 
 object ListText {
 
@@ -64,6 +64,24 @@ object ListText {
         val lineIndex = current.take(start).count { it == '\n' }
         val inLine = start - (current.lastIndexOf('\n', start - 1) + 1)
         val prefixLen = prefixLength(oldLines[lineIndex.coerceIn(0, oldLines.size - 1)], style)
+
+        // Enter on the empty LAST item ends the list: the empty item is dropped (E-021).
+        if (removed.isEmpty() && inserted == "\n" && lineIndex == oldItems.size - 1 &&
+            oldItems[lineIndex].isEmpty() && inLine == oldLines[lineIndex].length
+        ) {
+            val kept = oldItems.dropLast(1)
+            val plain = if (kept.isEmpty()) "" else kept.joinToString("\n") + "\n"
+            return ListEdit(plain, plain.length, endList = true)
+        }
+
+        // Text typed inside a prefix ("1" | ". a") is moved to just after the prefix (E-022).
+        // This includes Enter: the newline goes after the prefix, so no prefix is split (E-025).
+        if (removed.isEmpty() && inserted.isNotEmpty() && inLine < prefixLen) {
+            val at = start - inLine + prefixLen
+            val moved = current.substring(0, at) + inserted + current.substring(at)
+            val movedItems = moved.split("\n").map { strip(it, style) }
+            return ListEdit(render(movedItems, style), cursorInRendered(movedItems, moved, at + inserted.length, style))
+        }
 
         if (removed.isNotEmpty() && inserted.isEmpty()) {
             val singleBackspace = removed.length == 1

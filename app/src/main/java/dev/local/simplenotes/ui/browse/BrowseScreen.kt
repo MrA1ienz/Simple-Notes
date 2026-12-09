@@ -149,10 +149,13 @@ fun BrowseScreen(
     }
 
     renameNote?.let { note ->
+        // A quick note's date title is generated, so it is only a placeholder, never the start
+        // text: saving an untouched field must not turn the note into a named one (E-031).
         RenameDialog(
-            initial = note.title,
+            initial = if (note.named) note.title else "",
+            placeholder = note.title,
             onConfirm = { newTitle ->
-                vm.rename(note.id, newTitle)
+                if (newTitle.isNotBlank() && newTitle.trim() != note.title) vm.rename(note.id, newTitle)
                 renameNote = null
             },
             onDismiss = { renameNote = null },

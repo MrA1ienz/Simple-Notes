@@ -49,8 +49,8 @@ Updated for the full build (N0–N5). Nothing here has been tested on the phone 
 
 ### app/src/main/AndroidManifest.xml
 - **Does:** one activity, no permissions, black window theme, application class.
-- **Watch out:** never add INTERNET; the app must stay offline.
-- **Last changed:** Phase N1.2
+- **Watch out:** never add INTERNET; the app must stay offline. `allowBackup="false"`, so notes never go to a cloud backup (E-023).
+- **Last changed:** Phase N1.2, re-review fixes D–J
 
 ### app/src/main/res/values/strings.xml
 - **Does:** the app name.
@@ -109,14 +109,14 @@ Updated for the full build (N0–N5). Nothing here has been tested on the phone 
 ### app/src/main/java/dev/local/simplenotes/AppGraph.kt
 - **Does:** tiny hand-made container holding the one `NoteRepository` and the one `SettingsRepository`.
 - **Used by:** every screen and ViewModel.
-- **Watch out:** no DI library. `init` is safe to call twice.
-- **Last changed:** Phase N1.1
+- **Watch out:** no DI library. `init` is safe to call twice. `leftForRotation` is set by `MainActivity.onStop` and read by the next `onCreate` (E-018).
+- **Last changed:** Phase N1.1, fix E
 
 ### app/src/main/java/dev/local/simplenotes/MainActivity.kt
 - **Does:** single activity. Reads the theme from DataStore, hosts the NavHost with graph route `root`: `write?noteId=`, `browse`, `read/{noteId}`, `settings`.
-- **Key parts:** `WRITE_ROUTE`, `BROWSE_ROUTE`, `ROOT_ROUTE`; `goToBrowse()` clears the whole back stack with `popUpTo(navController.graph.id) { inclusive = false }`; `onRestart()` bumps `restartSignal`, and a `LaunchedEffect` waits for the pending save and calls `startFreshNote()`.
-- **Watch out:** `startDestination` must be the **full** route `write?noteId={noteId}`, never `write`; the argument default fills `noteId = null`. `onRestart()` is the only place that starts a new note, because rotation does not call it (E-012). A blank note comes from a **new back stack entry**, never from a new ViewModel key (E-016).
-- **Last changed:** Review fixes 1, 5, fix C
+- **Key parts:** `WRITE_ROUTE`, `BROWSE_ROUTE`, `ROOT_ROUTE`; `goToBrowse()` clears the whole back stack with `popUpTo(navController.graph.id) { inclusive = false }`; `onRestart()` bumps `restartSignal`, and a `LaunchedEffect` waits for the pending save and calls `startFreshNote()`; `freshAfterRestore` does the same when the Activity is rebuilt from saved state without a rotation; `NEW_NOTE_ROUTE` = `"write"`; the system-bar icon style follows the app theme.
+- **Watch out:** `startDestination` must be the **full** route `write?noteId={noteId}`, never `write`; the argument default fills `noteId = null`. `onRestart()` is the only place that starts a new note, because rotation does not call it (E-012). A blank note comes from a **new back stack entry**, never from a new ViewModel key (E-016). Open a new note with `NEW_NOTE_ROUTE`, never with the `{noteId}` pattern itself (E-024). A process kill or background destroy brings the old back stack back, so `onCreate` must start a blank note unless the stop was a rotation (E-018).
+- **Last changed:** Review fixes 1, 5, fix C, fixes E, H, I
 
 ### app/src/main/java/dev/local/simplenotes/data/notes/Note.kt
 - **Does:** the note model: id (file name), title, body, createdAt, modifiedAt, named, isList, `isEmpty`.
@@ -131,9 +131,9 @@ Updated for the full build (N0–N5). Nothing here has been tested on the phone 
 
 ### app/src/main/java/dev/local/simplenotes/data/notes/NoteRepository.kt
 - **Does:** saves, loads, lists, renames and deletes note files in `filesDir/notes/`. `save` overwrites the same file when an id is given (no duplicate). `rename` writes the new file first, then deletes the old one. `saveInBackground` writes off the main thread, reports the saved id and returns its `Job`.
-- **Key parts:** `uniqueName()` = safe title + unique suffix; `writeAtomically()` = temp file then rename; `awaitBackgroundSaves()` = waits for `lastSave` (B1 uses it before it opens a blank note).
+- **Key parts:** `uniqueName()` = safe title + unique suffix; `writeAtomically()` = temp file, `fd.sync()`, then one atomic move that replaces the old file (the old file is never deleted first, E-017); `awaitBackgroundSaves()` = waits for `lastSave` (B1 uses it before it opens a blank note).
 - **Watch out:** empty notes are never written (trap T5); file names are made safe (T3) and unique (T4). Never start a new note before `awaitBackgroundSaves()` returns (E-012).
-- **Last changed:** Phase N1.1, background callback in N1.4, rename in N2.4, Review fix 5
+- **Last changed:** Phase N1.1, background callback in N1.4, rename in N2.4, Review fix 5, fix D
 
 ### app/src/main/java/dev/local/simplenotes/data/settings/SettingsRepository.kt
 - **Does:** DataStore (Preferences) for theme (AMOLED/Dark/Light) and list style (numbers/bullets), plus the `AppSettings` data class and the two enums.
@@ -155,10 +155,10 @@ Updated for the full build (N0–N5). Nothing here has been tested on the phone 
 
 ### app/src/main/java/dev/local/simplenotes/ui/write/ListText.kt
 - **Does:** list rules. `render` adds `1.` / `•`, `renderBody` draws a stored body, `strip` removes the one prefix of the current style, `parse` turns display text back into items, `prefixLength` measures a line's prefix, `applyEdit` reads one keystroke. Numbering restarts at 1 after every edit (trap T6).
-- **Key parts:** `prefix`, `strip(line, style)`, `prefixLength(line, style)`, `renderBody`, `applyEdit(current, next, cursor, style)` -> `ListEdit(text, cursor)`; `firstItemPrefixHit` = Backspace on the prefix of the first item (text stays, an empty first item is dropped).
+- **Key parts:** `prefix`, `strip(line, style)`, `prefixLength(line, style)`, `renderBody`, `applyEdit(current, next, cursor, style)` -> `ListEdit(text, cursor, endList)`; Enter on the empty last item gives `endList = true` (E-021); text typed inside a prefix is moved behind it (E-022); `firstItemPrefixHit` = Backspace on the prefix of the first item (text stays, an empty first item is dropped).
 - **Used by:** WriteScreen, WriteViewModel, BrowseScreen, ReadScreen.
 - **Watch out:** the stored body never contains prefixes. Numbers mode strips only `12. `, bullets mode only `• `. A typed `-5`, `*star` or `3.` is the owner's text and must stay (E-010). `applyEdit` must keep the owner's text and only move it between items (E-011). Line 0 needs its own rule, because there is no item above it (E-014). The join/remove shortcuts are only for a one-character Backspace on a prefix or a deletion of newlines; every other deletion is applied to the typed text (E-015).
-- **Last changed:** Phase N4.1, Review fixes 3–4, fixes A–B
+- **Last changed:** Phase N4.1, Review fixes 3–4, fixes A–B, fixes F–G
 
 ### app/src/test/java/dev/local/simplenotes/ui/write/ListTextTest.kt
 - **Does:** JVM checks for the list rules: `-5 degrees`, `* star`, `3. eggs` in bullets, `• dot` in numbers, an empty item, a stored body that survives drawing and reading back, Backspace on an empty last item, an empty middle item, a join of two items, a join before the prefix, typing, Enter, Backspace on the first item, and deleting a whole item, characters inside an item and a selection across two items (22 checks).
@@ -176,7 +176,7 @@ Updated for the full build (N0–N5). Nothing here has been tested on the phone 
 - **Key parts:** the empty title field shows `vm.headingPlaceholder` — "Title" for a new note, the date title for a quick note. The ViewModel key is `write-<noteId>`, stable for the life of the entry, so rotation keeps the text.
 - **Uses:** WriteViewModel, NoteRepository (through the VM), ListText.
 - **Watch out:** auto-save on `ON_STOP`, never `onDestroy` (T1). Empty notes are skipped.
-- **Last changed:** Phase N1.2–N1.4, N4.1–N4.2, Review fixes 2, 5, fix C
+- **Last changed:** Phase N1.2–N1.4, N4.1–N4.2, Review fixes 2, 5, fix C, review round 3 (E-026: BackHandler saves before leaving), round 6 (E-029 delete question, E-030 "Could not save")
 
 ### app/src/main/java/dev/local/simplenotes/ui/browse/BrowseViewModel.kt
 - **Does:** note list state, Named/Quick filter, refresh, rename, delete, and `groups()` which groups notes by their real `LocalDate`, newest first.

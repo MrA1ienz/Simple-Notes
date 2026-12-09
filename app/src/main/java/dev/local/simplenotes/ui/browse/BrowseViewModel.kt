@@ -29,20 +29,21 @@ class BrowseViewModel(private val repo: NoteRepository) : ViewModel() {
 
     fun refresh() {
         viewModelScope.launch {
-            _notes.value = withContext(Dispatchers.IO) { repo.list() }
+            _notes.value = withContext(Dispatchers.IO) { runCatching { repo.list() }.getOrDefault(_notes.value) }
         }
     }
 
     fun rename(id: String, newTitle: String) {
         viewModelScope.launch {
-            withContext(Dispatchers.IO) { repo.rename(id, newTitle) }
+            // A failed write (phone full) must not crash the app (E-030).
+            withContext(Dispatchers.IO) { runCatching { repo.rename(id, newTitle) } }
             refresh()
         }
     }
 
     fun delete(id: String) {
         viewModelScope.launch {
-            withContext(Dispatchers.IO) { repo.delete(id) }
+            withContext(Dispatchers.IO) { runCatching { repo.delete(id) } }
             refresh()
         }
     }

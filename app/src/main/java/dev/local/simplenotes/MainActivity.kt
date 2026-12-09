@@ -2,11 +2,14 @@
 package dev.local.simplenotes
 
 import android.os.Bundle
+import android.graphics.Color
 import androidx.activity.ComponentActivity
+import androidx.activity.SystemBarStyle
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
@@ -18,6 +21,7 @@ import androidx.navigation.compose.composable
 import androidx.navigation.compose.rememberNavController
 import androidx.navigation.navArgument
 import dev.local.simplenotes.data.settings.AppSettings
+import dev.local.simplenotes.data.settings.ThemeMode
 import dev.local.simplenotes.ui.browse.BrowseScreen
 import dev.local.simplenotes.ui.read.ReadScreen
 import dev.local.simplenotes.ui.settings.SettingsScreen
@@ -27,6 +31,9 @@ import dev.local.simplenotes.ui.write.WriteScreen
 
 /** B1. The `noteId` argument is optional, so this is also the route of a new note. */
 private const val WRITE_ROUTE = "write?noteId={noteId}"
+
+/** Opens a NEW note. Never navigate to [WRITE_ROUTE] itself: its `{noteId}` text could arrive as the id. */
+private const val NEW_NOTE_ROUTE = "write"
 
 /** B2. */
 private const val BROWSE_ROUTE = "browse"
@@ -47,12 +54,38 @@ class MainActivity : ComponentActivity() {
         restartSignal.intValue += 1
     }
 
+    /**
+     * True when this Activity was rebuilt from saved state but NOT because of a rotation (the
+     * process was killed, or Android destroyed the Activity in the background). The old back
+     * stack comes back then, and SPEC B1 wants a blank note instead (E-018).
+     */
+    private var freshAfterRestore = false
+
+    override fun onStop() {
+        super.onStop()
+        AppGraph.leftForRotation = isChangingConfigurations
+    }
+
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        freshAfterRestore = savedInstanceState != null && !AppGraph.leftForRotation
+        AppGraph.leftForRotation = false
         enableEdgeToEdge()
         AppGraph.init(this)
         setContent {
             val settings by AppGraph.settings.settings.collectAsStateWithLifecycle(initialValue = AppSettings())
+
+            // Status/navigation bar icons follow the app theme, not the phone's theme (E-019).
+            DisposableEffect(settings.theme) {
+                val bars = if (settings.theme == ThemeMode.Light) {
+                    SystemBarStyle.light(Color.TRANSPARENT, Color.TRANSPARENT)
+                } else {
+                    SystemBarStyle.dark(Color.TRANSPARENT)
+                }
+                enableEdgeToEdge(statusBarStyle = bars, navigationBarStyle = bars)
+                onDispose { }
+            }
+
             SimpleNotesTheme(themeMode = settings.theme) {
                 val navController = rememberNavController()
                 val colors = LocalAppColors.current
@@ -64,9 +97,17 @@ class MainActivity : ComponentActivity() {
                  * WriteViewModel with empty text (E-012, E-016).
                  */
                 fun startFreshNote() {
-                    navController.navigate(WRITE_ROUTE) {
+                    navController.navigate(NEW_NOTE_ROUTE) {
                         popUpTo(navController.graph.id) { inclusive = false }
                     }
+                }
+
+                // SPEC B1: an Activity rebuilt after the process was killed starts a blank note too.
+                LaunchedEffect(Unit) {
+                    if (!freshAfterRestore) return@LaunchedEffect
+                    freshAfterRestore = false
+                    AppGraph.notes.awaitBackgroundSaves()
+                    startFreshNote()
                 }
 
                 // SPEC B1: after the app was left, save the old note first, then start a new one.
@@ -105,6 +146,9 @@ class MainActivity : ComponentActivity() {
                         WriteScreen(
                             noteId = entry.arguments?.getString("noteId"),
                             onOpenBrowse = { goToBrowse() },
+                            onLeave = {
+                                if (!navController.popBackStack()) this@MainActivity.finish()
+                            },
                         )
                     }
 

@@ -9,6 +9,9 @@ import kotlinx.coroutines.Job
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.launch
 import java.io.File
+import java.io.FileOutputStream
+import java.nio.file.Files
+import java.nio.file.StandardCopyOption
 import java.util.concurrent.atomic.AtomicInteger
 
 class NoteRepository(private val context: Context) {
@@ -28,6 +31,9 @@ class NoteRepository(private val context: Context) {
             }.onFailure { Log.w(TAG, "Skipped unreadable note ${file.name}", it) }.getOrNull()
         }.sortedByDescending { it.createdAt }
     }
+
+    /** True when the file is on disk, even if it cannot be read (E-028). */
+    fun exists(id: String): Boolean = File(dir, id).exists()
 
     fun load(id: String): Note? {
         val file = File(dir, id)
@@ -145,12 +151,25 @@ class NoteRepository(private val context: Context) {
         return "$stamp${counter.incrementAndGet().toString(36)}"
     }
 
+    /**
+     * Writes the temp file, forces it to disk, then swaps it in with ONE rename that replaces
+     * the old file. The old file is never deleted first, so a crash leaves either the old note
+     * or the new one, never none (E-017).
+     */
     private fun writeAtomically(target: File, text: String) {
         val temp = File(dir, target.name + ".tmp")
-        temp.writeText(text, Charsets.UTF_8)
-        if (target.exists() && !target.delete()) Log.w(TAG, "Could not replace ${target.name}")
-        if (!temp.renameTo(target)) {
-            target.writeText(text, Charsets.UTF_8)
+        FileOutputStream(temp).use { out ->
+            out.write(text.toByteArray(Charsets.UTF_8))
+            out.fd.sync()
+        }
+        try {
+            Files.move(
+                temp.toPath(), target.toPath(),
+                StandardCopyOption.ATOMIC_MOVE, StandardCopyOption.REPLACE_EXISTING,
+            )
+        } catch (e: Exception) {
+            Log.w(TAG, "Atomic move failed for ${target.name}, copying instead", e)
+            temp.copyTo(target, overwrite = true)
             temp.delete()
         }
     }

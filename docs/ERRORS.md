@@ -143,3 +143,108 @@ Never delete entries. Search this file before fixing a new error.
 - **Cause:** `noteSession` was kept with plain `remember`, so it went back to 0 when the Activity was recreated (rotation, dark-mode change). The restored entry had its ViewModel under the key `write-new-1`, but the screen asked for `write-new-0`, so Compose made a new, empty ViewModel.
 - **Fix:** `sessionKey` is gone. A blank note now comes from a **new back stack entry**: `startFreshNote()` pops the old entry and pushes a new one, and a new entry always has its own ViewModelStore. The key is `write-<noteId>` again, so a restored entry finds its own ViewModel and keeps the text.
 - **Avoid next time:** a ViewModel key must be stable for the life of one back stack entry. To get fresh state, make a fresh entry, not a fresh key.
+
+## E-017 — 2026-12-10 — Re-review fix D — a crash during a save could lose the note
+- **Symptom:** none seen. Found in review: the process dies between "delete old file" and "rename temp file" and the note exists only as an unlisted `.txt.tmp`.
+- **Where:** `data/notes/NoteRepository.kt` (`writeAtomically`).
+- **Cause:** the old file was deleted before the temp file was renamed over it, and the temp file was never forced to disk.
+- **Fix:** write the temp file, `fd.sync()`, then `Files.move(ATOMIC_MOVE, REPLACE_EXISTING)`; the old file is never deleted first. A plain copy is the fallback.
+- **Avoid next time:** `rename` already replaces a file atomically; deleting first only opens a gap.
+
+## E-018 — 2026-12-10 — Re-review fix E — a killed app reopened on the old screen
+- **Symptom:** Home, Android reclaims the app, reopen from Recents: Browse / Read / Edit appears instead of a blank note (SPEC B1).
+- **Where:** `MainActivity.kt`, `AppGraph.kt`.
+- **Cause:** only `onRestart()` started a blank note. After a process kill or a background destroy the Activity is rebuilt through `onCreate(savedInstanceState)` and the saved back stack comes back.
+- **Fix:** `onStop` stores `isChangingConfigurations` in `AppGraph.leftForRotation`; `onCreate` sets `freshAfterRestore` when it has saved state and the last stop was not a rotation; a `LaunchedEffect(Unit)` waits for pending saves and calls `startFreshNote()`.
+- **Avoid next time:** "reopened" has three paths: `onRestart`, rebuilt from saved state, cold start. Rotation is the only one that must keep the screen.
+
+## E-019 — 2026-12-10 — Re-review fix F — Light theme with a dark phone theme had invisible status icons
+- **Symptom:** Light theme on a phone set to dark mode: white status-bar and navigation icons on a white screen.
+- **Where:** `MainActivity.kt`.
+- **Cause:** `enableEdgeToEdge()` picks the icon colour from the phone's theme, not from the app's theme.
+- **Fix:** `DisposableEffect(settings.theme)` calls `enableEdgeToEdge` with `SystemBarStyle.light` for Light and `SystemBarStyle.dark` otherwise.
+- **Avoid next time:** system-bar icon colour must follow the app theme setting.
+
+## E-020 — 2026-12-10 — Re-review fix G — text could not be selected in list mode
+- **Symptom:** long-press a word in list mode and the selection vanished at once.
+- **Where:** `ui/write/WriteViewModel.kt` (`onListBodyChange`).
+- **Cause:** every field change, even a cursor-only change, was rebuilt as a collapsed cursor at `selection.min`.
+- **Fix:** if the text did not change, `body = value` is kept as the field sent it (selection included).
+- **Avoid next time:** an edit handler must pass selection-only changes through untouched.
+
+## E-021 — 2026-12-10 — Re-review fix G — Enter on an empty item never ended the list
+- **Symptom:** Enter on an empty last item just added another empty item.
+- **Where:** `ui/write/ListText.kt` (`applyEdit`), `WriteViewModel.onListBodyChange`.
+- **Cause:** no rule for it.
+- **Fix:** `applyEdit` returns `ListEdit(endList = true)` when Enter is pressed at the end of the empty last item; the ViewModel drops that item, turns list mode off and leaves the cursor on a fresh line. Enter on an empty item in the middle still adds an item. Tests added.
+- **Avoid next time:** SPEC is silent on how a list ends; this follows the owner's checklist.
+
+## E-022 — 2026-12-10 — Re-review fix G — typing inside a prefix copied the prefix into the text
+- **Symptom:** cursor before `1. a`, type `x`: the item became `1. x1. a`.
+- **Where:** `ui/write/ListText.kt` (`applyEdit`).
+- **Cause:** `strip()` could not find the damaged prefix, so it stayed in the item.
+- **Fix:** a pure insertion (no newline) that lands inside a prefix is moved to just after the prefix. Tests added.
+- **Avoid next time:** the cursor can sit anywhere in the drawn text, including inside the prefix.
+
+## E-023 — 2026-12-10 — Re-review fix H — notes were included in cloud backup
+- **Symptom:** none visible. SPEC Storage: "Nothing ever leaves the phone except through Share."
+- **Where:** `AndroidManifest.xml`.
+- **Cause:** `android:allowBackup="true"`.
+- **Fix:** `allowBackup="false"`. **Consequence for the owner:** notes are not carried to a new phone automatically.
+- **Avoid next time:** the manifest is part of the "no network" promise.
+
+## E-024 — 2026-12-10 — Re-review fix I — new note was opened with the route pattern
+- **Symptom:** possible, not seen on the phone: after a reopen, `noteId` could arrive as the text `{noteId}`, and the note would be saved as a file without `.txt` that Browse never lists.
+- **Where:** `MainActivity.kt` (`startFreshNote`).
+- **Cause:** `navigate("write?noteId={noteId}")` passes the placeholder text instead of "no value".
+- **Fix:** `NEW_NOTE_ROUTE = "write"` is used to open a new note; `WRITE_ROUTE` stays the start destination only.
+- **Avoid next time:** `startDestination` takes the pattern; `navigate()` takes a real destination with real values.
+
+## E-025 — 2026-12-10 — Review round 3 fix — Enter inside a number split the prefix
+- **Symptom:** list mode, cursor after the `1` of `1. a`, Enter gave `1. 1` / `2. . a`.
+- **Where:** `ui/write/ListText.kt` (`applyEdit`, typing path).
+- **Cause:** the E-022 move excluded inserts containing a newline, so Enter fell through to the normal typing path and split the prefix.
+- **Fix:** any insert that starts inside a prefix is moved to after the prefix, newlines included. Test `enterInsideThePrefixKeepsThePrefixWhole` added (30 checks pass).
+- **Avoid next time:** a rule for "inside the prefix" must cover every kind of insert, not only typed letters.
+
+## E-026 — 2026-12-10 — Review round 3 fix — system Back lost the text of a note opened from Edit
+- **Symptom:** Saved notes → note → Edit → type → phone Back: back on Saved notes, text gone.
+- **Where:** `ui/write/WriteScreen.kt`, `MainActivity.kt`.
+- **Cause:** saving ran only on ON_STOP or the Save/Saved-notes buttons. Back pops the screen without stopping the Activity, so the ViewModel was discarded unsaved.
+- **Fix:** `BackHandler` runs the same blocking save as the Save button, then `onLeave` pops the screen (or closes the app when Write is the only screen). A `leaving` flag stops a double tap from popping two screens.
+- **Avoid next time:** every way out of a screen (button, Back, Home) must save the text first.
+
+## E-027 — 2026-12-10 — Review round 4 fix — a cleared note came back with its old text
+- **Symptom:** Edit a saved note, delete its heading and body, press Save or Back or Home. Reopening it showed the old text again.
+- **Where:** `ui/write/WriteViewModel.kt` (`saveBlocking`, `saveInBackground`), `data/notes/NoteRepository.kt`.
+- **Cause:** a blank note is never saved (T5), so the cleared note was skipped and its old file stayed on disk.
+- **Fix:** when a saved note (one with a file id, already loaded) is blank, its file is deleted, in the foreground for Save/Back and in the background for Home (`NoteRepository.deleteInBackground`, waited for by `awaitBackgroundSaves`). A new blank note is still never written.
+- **Avoid next time:** "not saved" and "still saved" are different: a blank note that already has a file must delete it.
+
+## E-028 — 2026-12-10 — Review round 5 fix — an unreadable note could be deleted or overwritten
+- **Symptom:** a note file that exists but cannot be read was deleted when the app was left (E-027 logic), or overwritten by saving.
+- **Where:** `ui/write/WriteViewModel.kt` (init load), `data/notes/NoteRepository.kt` (`exists`).
+- **Cause:** `load()` returns null both for a missing file and for a read error, and the ViewModel treated both as "empty note with this id".
+- **Fix:** the ViewModel checks whether the file exists. If it exists but cannot be read, the note's id is cleared, so nothing is written over or deleted from that file, and any new text is saved as a separate note.
+- **Avoid next time:** "could not read" and "does not exist" must not look the same to the code that saves or deletes.
+
+## E-029 — 2026-12-10 — Review round 6 fix — a cleared note was deleted without asking (replaces E-027)
+- **Symptom:** Edit a note, clear all its text, let the screen lock: the note was deleted for good, with no question.
+- **Where:** `ui/write/WriteViewModel.kt`, `ui/write/WriteScreen.kt`.
+- **Cause:** E-027 deleted any blank saved note at ON_STOP, and ON_STOP also fires on screen lock and Home. SPEC B2 asks for a confirm step before a delete.
+- **Fix:** ON_STOP never deletes; a blank note is simply not written, so the old file stays. Save, Saved notes and Back on a cleared saved note ask "Delete note?" — Delete removes the file, Keep leaves the saved version as it was. `NoteRepository.deleteInBackground` removed.
+- **Avoid next time:** a delete must come from a question the owner answered, never from a lifecycle event.
+
+## E-030 — 2026-12-10 — Review round 6 fix — a failed save crashed the app and lost the text
+- **Symptom:** phone storage full, tap Save / Saved notes / Back: the app crashed and the typed text was gone.
+- **Where:** `ui/write/WriteScreen.kt` (`leave`), `ui/browse/BrowseViewModel.kt`.
+- **Cause:** the save ran in a coroutine with no error handling, so an `IOException` crashed the process.
+- **Fix:** every save/delete from B1 runs in `runCatching`; on failure the screen stays and shows "Could not save" with the text still there. Rename, delete and list in B2 are wrapped too.
+- **Avoid next time:** file writes can fail; a failure must keep the owner on the screen with their text.
+
+## E-031 — 2026-12-10 — Review round 6 fix — renaming a quick note made it named without typing
+- **Symptom:** Quick tab → long-press → Rename → Save without typing: the note moved to Named with its date as title.
+- **Where:** `ui/browse/BrowseScreen.kt`, `ui/browse/BrowseDialogs.kt`.
+- **Cause:** the generated date title was put into the input field (the E-009 trap again).
+- **Fix:** a quick note's rename field starts empty and shows the date title as grey placeholder; an empty or unchanged title does nothing.
+- **Avoid next time:** see E-009 — generated values are placeholders, never input text.

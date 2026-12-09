@@ -15,11 +15,17 @@ import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.text.BasicTextField
 import androidx.compose.foundation.text.KeyboardOptions
+import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.TextButton
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
+import androidx.activity.compose.BackHandler
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.ui.Alignment
@@ -28,6 +34,7 @@ import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.graphics.SolidColor
 import androidx.lifecycle.compose.LocalLifecycleOwner
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.TextFieldValue
 import androidx.compose.ui.text.style.TextOverflow
@@ -48,7 +55,7 @@ import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 
 @Composable
-fun WriteScreen(noteId: String?, onOpenBrowse: () -> Unit) {
+fun WriteScreen(noteId: String?, onOpenBrowse: () -> Unit, onLeave: () -> Unit) {
     // The key stays the same for the life of this back stack entry. A blank note comes from a
     // NEW entry (MainActivity.startFreshNote), not from a new key (E-012, E-016).
     val vm = viewModel<WriteViewModel>(
@@ -71,16 +78,97 @@ fun WriteScreen(noteId: String?, onOpenBrowse: () -> Unit) {
         onDispose { lifecycleOwner.lifecycle.removeObserver(observer) }
     }
 
+    // System Back: save first (same blocking save as the Save button), then leave. Without this
+    // the text of a note opened from Edit was lost (E-026). The flag stops a double tap from
+    // popping two screens.
+    var leaving by remember { mutableStateOf(false) }
+    var saveFailed by remember { mutableStateOf(false) }
+    // Where to go after the delete question for a cleared note; null = no question open.
+    var askDelete by remember { mutableStateOf<(() -> Unit)?>(null) }
+
+    /**
+     * The one way out of B1 (Save, Saved notes, Back). A cleared saved note asks first (E-029).
+     * A failed save stays on the screen and says so, so the text is not lost (E-030).
+     */
+    fun leave(then: () -> Unit) {
+        if (leaving) return
+        if (vm.isClearedSavedNote(style)) {
+            askDelete = then
+            return
+        }
+        leaving = true
+        scope.launch {
+            val ok = withContext(Dispatchers.IO) { runCatching { vm.saveBlocking(style) }.isSuccess }
+            if (ok) then() else {
+                leaving = false
+                saveFailed = true
+            }
+        }
+    }
+
+    BackHandler { leave(onLeave) }
+
+    askDelete?.let { then ->
+        AlertDialog(
+            onDismissRequest = { askDelete = null },
+            containerColor = colors.raised,
+            title = { Text("Delete note?", style = MaterialTheme.typography.titleMedium, color = colors.text) },
+            text = {
+                Text(
+                    "The note is empty. Delete it, or keep the saved version?",
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = colors.secondary,
+                )
+            },
+            confirmButton = {
+                TextButton(onClick = {
+                    askDelete = null
+                    leaving = true
+                    scope.launch {
+                        val ok = withContext(Dispatchers.IO) { runCatching { vm.deleteClearedNote() }.isSuccess }
+                        if (ok) then() else {
+                            leaving = false
+                            saveFailed = true
+                        }
+                    }
+                }) { Text("Delete", color = colors.text, fontWeight = FontWeight.SemiBold) }
+            },
+            dismissButton = {
+                TextButton(onClick = {
+                    // Keep: the old file stays as it was; nothing is written.
+                    askDelete = null
+                    leaving = true
+                    then()
+                }) { Text("Keep", color = colors.secondary) }
+            },
+        )
+    }
+
+    if (saveFailed) {
+        AlertDialog(
+            onDismissRequest = { saveFailed = false },
+            containerColor = colors.raised,
+            title = { Text("Could not save", style = MaterialTheme.typography.titleMedium, color = colors.text) },
+            text = {
+                Text(
+                    "The phone may be full. Your text is still here; free some space and try again.",
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = colors.secondary,
+                )
+            },
+            confirmButton = {
+                TextButton(onClick = { saveFailed = false }) { Text("OK", color = colors.text) }
+            },
+        )
+    }
+
     // A list note loaded from disk gets its numbers/bullets here, using the saved list style.
     androidx.compose.runtime.LaunchedEffect(vm.loadToken, style) {
         vm.ensureListRendered(style)
     }
 
     fun saveAndLeave(goToBrowse: Boolean) {
-        scope.launch {
-            withContext(Dispatchers.IO) { vm.saveBlocking(style) }
-            if (goToBrowse) onOpenBrowse()
-        }
+        leave { if (goToBrowse) onOpenBrowse() }
     }
 
     Column(

@@ -11,6 +11,10 @@ object AppGraph {
     lateinit var settings: SettingsRepository
         private set
 
+    /** Set in `MainActivity.onStop`: true when the Activity stopped only to be rotated. */
+    @Volatile
+    var leftForRotation: Boolean = false
+
     fun init(context: Context) {
         if (::notes.isInitialized) return
         notes = NoteRepository(context.applicationContext)

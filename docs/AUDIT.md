@@ -6,6 +6,34 @@ Newest entry at the **top**. One entry per task. When a phase is finished, repla
 
 ## Log
 
+## 2026-12-10 — Review round 6 fixes
+- **Asked:** fix the three bugs of the sixth review.
+- **Did:** cleared note asks before delete, ON_STOP never deletes (E-029, replaces E-027); failed saves show "Could not save" instead of crashing (E-030); quick-note rename starts empty (E-031).
+- **Test:** list rules still 30/30 on the JVM. **Android code not built here (no SDK): run `./gradlew assembleDebug testDebugUnitTest`, then on the phone: (1) Edit a note, clear it, lock the screen, unlock: the note is still in Browse; (2) Edit, clear, press Back: "Delete note?" appears; (3) Quick note → Rename → Save untouched: stays in Quick.**
+
+## 2026-12-10 — Review round 5 fix
+- **Asked:** fix the unreadable-note bug from the fifth review.
+- **Did:** an existing but unreadable note is never written over or deleted; new text is saved as a separate note (E-028). `NoteRepository.exists()` added.
+- **Test:** not compiled here (no Android SDK). Run `./gradlew assembleDebug testDebugUnitTest`. To check on the phone, make a note file unreadable (for example by removing read permission on the device with a debug build), open it in Edit, and confirm the original file is still there.
+
+## 2026-12-10 — Review round 4 fix
+- **Asked:** fix the cleared-note bug from the fourth review.
+- **Did:** a saved note that is cleared is deleted, in the foreground (Save, Back) and in the background (Home) (E-027). A new blank note is still never written.
+- **Decision for the owner:** clearing a saved note now removes it. If you would rather keep the file (for example, as an empty note), say so and this changes.
+- **Test:** not compiled here (no Android SDK). Run `./gradlew assembleDebug testDebugUnitTest`, then test: Edit a note, clear it, press Back, and check it is gone from Browse.
+
+## 2026-12-10 — Review round 3 fixes
+- **Asked:** fix the two bugs from the third review and other bugs likely to appear.
+- **Did:** Enter inside a prefix no longer splits it (E-025). System Back saves before leaving Write, and a double tap cannot pop two screens (E-026).
+- **Test:** `ListText` compiled with kotlinc 2.2.10: 30 JVM checks pass; 400,000 random edits, no crash and no line without its prefix. **`WriteScreen.kt` and `MainActivity.kt` are not built here (no Android SDK): run `./gradlew assembleDebug testDebugUnitTest` and test Back from Edit on the phone.**
+- **Still open (owner decision):** after Share, coming back gives a new blank note.
+
+## 2026-12-10 — Re-review fixes D–J
+- **Asked:** fix every bug from the re-review, plus anything else found. Never change the SN1 note format.
+- **Did:** D atomic write (E-017) · E blank note after process kill (E-018) · F system-bar icons follow the theme (E-019) · G list mode: selection kept, Enter on an empty last item ends the list, typing inside a prefix (E-020–E-022) · H `allowBackup=false` (E-023) · I new note opens with `"write"` (E-024). 7 new JVM checks.
+- **Test:** the list rules (`ListText.kt` + `ListTextTest.kt`) were compiled with kotlinc 2.2.10 and all 29 checks pass; a 400,000-edit random test found no crash and no line without a prefix. **The Android code was not built here (no Android SDK): run `./gradlew assembleDebug testDebugUnitTest` and test on the phone.**
+- **Open decisions for the owner:** (1) `allowBackup=false` means no automatic move to a new phone. (2) "Enter on an empty item ends the list" is not in SPEC; kept as the checklist says. (3) Share returns to a blank note, because coming back from another app counts as a reopen; not changed.
+
 ## 2026-12-09 — Re-review fixes A–C
 - **Asked:** fix three bugs found in the review fixes, one at a time, each with `assembleDebug`, `./gradlew test`, an ERRORS entry and a FUNCTION update. Never change the SN1 note file format.
 - **Did:**

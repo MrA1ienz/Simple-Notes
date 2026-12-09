@@ -74,7 +74,12 @@ internal fun ActionPanel(onRename: () -> Unit, onDelete: () -> Unit, onDismiss: 
 }
 
 @Composable
-internal fun RenameDialog(initial: String, onConfirm: (String) -> Unit, onDismiss: () -> Unit) {
+internal fun RenameDialog(
+    initial: String,
+    placeholder: String,
+    onConfirm: (String) -> Unit,
+    onDismiss: () -> Unit,
+) {
     val colors = LocalAppColors.current
     var text by remember { mutableStateOf(initial) }
     AlertDialog(
@@ -94,6 +99,14 @@ internal fun RenameDialog(initial: String, onConfirm: (String) -> Unit, onDismis
                     modifier = Modifier
                         .fillMaxWidth()
                         .padding(horizontal = 16.dp, vertical = 14.dp),
+                    decorationBox = { inner ->
+                        Box {
+                            if (text.isEmpty()) {
+                                Text(placeholder, style = MaterialTheme.typography.bodyLarge, color = colors.faint)
+                            }
+                            inner()
+                        }
+                    },
                 )
             }
         },

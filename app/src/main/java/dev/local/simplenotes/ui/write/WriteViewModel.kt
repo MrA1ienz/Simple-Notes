@@ -53,7 +53,12 @@ class WriteViewModel(
     init {
         if (startId != null) {
             viewModelScope.launch {
-                val note = withContext(Dispatchers.IO) { repo.load(startId) }
+                val (note, onDisk) = withContext(Dispatchers.IO) { repo.load(startId) to repo.exists(startId) }
+                if (note == null && onDisk) {
+                    // The file exists but cannot be read. It is never written or deleted, so new
+                    // text becomes a separate note (E-028).
+                    id = null
+                }
                 if (note != null && heading.text.isEmpty() && body.text.isEmpty()) {
                     // A quick note keeps an EMPTY heading; only typing makes it a named note.
                     heading = TextFieldValue(if (note.named) note.title else "")
@@ -117,13 +122,43 @@ class WriteViewModel(
      * A damaged prefix is read as "delete this item" or "join it to the one above" (E-011).
      */
     fun onListBodyChange(value: TextFieldValue, style: ListStyle) {
+        // Same text, only the cursor or the selection moved: keep the value as the field sent it,
+        // or a selection would be collapsed at once and could never be used (E-020).
+        if (value.text == body.text) {
+            renderedStyle = style
+            body = value
+            return
+        }
         val edit = ListText.applyEdit(body.text, value.text, value.selection.min, style)
+        val cursor = TextRange(edit.cursor.coerceIn(0, edit.text.length))
+        if (edit.endList) {
+            // Enter on an empty last item: the list ends and the rest becomes normal text.
+            listMode = false
+            renderedStyle = null
+            body = TextFieldValue(edit.text, cursor)
+            return
+        }
         renderedStyle = style
-        body = TextFieldValue(edit.text, TextRange(edit.cursor.coerceIn(0, edit.text.length)))
+        body = TextFieldValue(edit.text, cursor)
     }
 
     /** Blocking save, meant for Dispatchers.IO. Returns the file ID, or null when nothing was saved. */
+    /**
+     * True when a note that already has a file was emptied. The screen asks before deleting it;
+     * it is never deleted without that question (SPEC B2 confirm step, E-029).
+     */
+    fun isClearedSavedNote(style: ListStyle): Boolean = loaded && id != null && isBlank(style)
+
+    /** Deletes the file of a cleared note. Only called after the owner said yes. */
+    fun deleteClearedNote() {
+        val old = id ?: return
+        repo.delete(old)
+        id = null
+    }
+
     fun saveBlocking(style: ListStyle): String? {
+        // A blank note is never written. A cleared saved note keeps its old file until the
+        // owner confirms the delete (E-029).
         if (isBlank(style)) return null
         val savedId = repo.save(id, heading.text, bodyForSave(style), listMode, createdAt)
         if (savedId != null) id = savedId
@@ -133,6 +168,8 @@ class WriteViewModel(
     /** Fire-and-forget save for ON_STOP, so the text survives the app being swiped away. */
     fun saveInBackground(style: ListStyle) {
         if (!loaded) return
+        // Blank (for example the text was cleared and the screen locked): touch nothing, so a
+        // note is never deleted without the confirm question (E-029).
         if (isBlank(style)) return
         repo.saveInBackground(id, heading.text, bodyForSave(style), listMode, createdAt) { savedId ->
             if (savedId != null) id = savedId

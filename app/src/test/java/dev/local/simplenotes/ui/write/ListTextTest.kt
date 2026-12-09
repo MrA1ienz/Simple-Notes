@@ -172,4 +172,66 @@ class ListTextTest {
         assertEquals("-5", ListText.strip("-5", ListStyle.Numbers))
         assertEquals("* star", ListText.strip("* star", ListStyle.Bullets))
     }
+
+    // ---------- E-021: Enter on an empty last item ends the list ----------
+
+    @Test
+    fun enterOnEmptyLastItemEndsTheList() {
+        val edit = ListText.applyEdit("1. a\n2. ", "1. a\n2. \n", cursor = 9, style = ListStyle.Numbers)
+        assertEquals(true, edit.endList)
+        assertEquals("a\n", edit.text)
+        assertEquals(2, edit.cursor)
+    }
+
+    @Test
+    fun enterOnTheOnlyEmptyItemEndsTheListWithNoText() {
+        val edit = ListText.applyEdit("\u2022 ", "\u2022 \n", cursor = 3, style = ListStyle.Bullets)
+        assertEquals(true, edit.endList)
+        assertEquals("", edit.text)
+    }
+
+    @Test
+    fun enterOnAnEmptyMiddleItemStaysInTheList() {
+        val edit = ListText.applyEdit("1. a\n2. \n3. c", "1. a\n2. \n\n3. c", cursor = 9, style = ListStyle.Numbers)
+        assertEquals(false, edit.endList)
+        assertEquals("1. a\n2. \n3. \n4. c", edit.text)
+    }
+
+    @Test
+    fun enterAtTheEndOfAnItemBeforeAnEmptyLastItemStaysInTheList() {
+        val edit = ListText.applyEdit("1. a\n2. ", "1. a\n\n2. ", cursor = 5, style = ListStyle.Numbers)
+        assertEquals(false, edit.endList)
+        assertEquals("1. a\n2. \n3. ", edit.text)
+    }
+
+    // ---------- E-022: typing inside a prefix goes after the prefix ----------
+
+    @Test
+    fun typingBeforeThePrefixGoesAfterIt() {
+        val edit = ListText.applyEdit("1. a", "x1. a", cursor = 1, style = ListStyle.Numbers)
+        assertEquals("1. xa", edit.text)
+        assertEquals(4, edit.cursor)
+    }
+
+    @Test
+    fun typingInTheMiddleOfThePrefixGoesAfterIt() {
+        val edit = ListText.applyEdit("1. a\n2. b", "1. a\n2x. b", cursor = 7, style = ListStyle.Numbers)
+        assertEquals("1. a\n2. xb", edit.text)
+        assertEquals(9, edit.cursor)
+    }
+
+    @Test
+    fun enterAtTheStartOfAnItemStillSplitsIt() {
+        val edit = ListText.applyEdit("1. a", "\n1. a", cursor = 1, style = ListStyle.Numbers)
+        assertEquals("1. \n2. a", edit.text)
+    }
+
+    // ---------- E-025: Enter inside a prefix does not split the prefix ----------
+
+    @Test
+    fun enterInsideThePrefixKeepsThePrefixWhole() {
+        val edit = ListText.applyEdit("1. a", "1\n. a", cursor = 2, style = ListStyle.Numbers)
+        assertEquals("1. \n2. a", edit.text)
+        assertEquals(7, edit.cursor)
+    }
 }
