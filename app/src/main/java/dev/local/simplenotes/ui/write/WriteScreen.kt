@@ -118,7 +118,7 @@ fun WriteScreen(noteId: String?, onOpenBrowse: () -> Unit) {
                 Box {
                     if (vm.heading.text.isEmpty()) {
                         Text(
-                            text = "Title",
+                            text = vm.headingPlaceholder,
                             style = MaterialTheme.typography.headlineMedium,
                             color = colors.faint,
                         )

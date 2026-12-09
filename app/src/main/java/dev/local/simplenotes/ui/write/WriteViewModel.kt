@@ -10,6 +10,7 @@ import androidx.compose.ui.text.input.TextFieldValue
 import androidx.compose.ui.text.TextRange
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import dev.local.simplenotes.data.notes.NoteFormat
 import dev.local.simplenotes.data.notes.NoteRepository
 import dev.local.simplenotes.data.settings.ListStyle
 import kotlinx.coroutines.Dispatchers
@@ -34,14 +35,26 @@ class WriteViewModel(
     /** Changes when the note has been read from disk, so the screen can add list prefixes. */
     var loadToken by mutableIntStateOf(0)
 
+    /** True when the note on screen has no heading of its own (a "quick" note). */
+    private var unnamed by mutableStateOf(false)
+
     private var loaded = false
+
+    /**
+     * Grey text inside the empty heading field. A quick note shows the date title it will
+     * keep, so the owner can see that leaving the heading empty keeps the note unnamed.
+     */
+    val headingPlaceholder: String
+        get() = if (unnamed) NoteFormat.defaultTitle(createdAt) else "Title"
 
     init {
         if (startId != null) {
             viewModelScope.launch {
                 val note = withContext(Dispatchers.IO) { repo.load(startId) }
                 if (note != null && heading.text.isEmpty() && body.text.isEmpty()) {
-                    heading = TextFieldValue(note.title)
+                    // A quick note keeps an EMPTY heading; only typing makes it a named note.
+                    heading = TextFieldValue(if (note.named) note.title else "")
+                    unnamed = !note.named
                     body = TextFieldValue(note.body)
                     listMode = note.isList
                     createdAt = note.createdAt

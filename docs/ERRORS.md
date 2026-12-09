@@ -87,3 +87,10 @@ Never delete entries. Search this file before fixing a new error.
 - **Cause:** the write screen is registered as `write?noteId={noteId}`, so a destination named `write` does not exist. `graph.findStartDestination()` throws when it cannot find the start node.
 - **Fix:** `startDestination = WRITE_ROUTE` (`"write?noteId={noteId}"`; the optional argument falls back to `null`). The graph got its own route `root` so it has a real id, and `goToBrowse()` now does `popUpTo(navController.graph.id) { inclusive = false }`. All routes are constants; `onEdit` still pops to `browse`.
 - **Avoid next time:** a route with an optional argument is a different string from its own name. Use the full pattern, also in `startDestination`.
+
+## E-009 — 2026-12-09 — Review fix 2 — editing a quick note gave it a name
+- **Symptom:** a note saved with no heading (a "Quick" note, titled with its date) moved to "Named" as soon as it was opened for editing and saved, and its date title was frozen as a real title.
+- **Where:** `ui/write/WriteViewModel.kt` (load), `data/notes/NoteRepository.kt` (`save` decides `named` from the heading).
+- **Cause:** the loader put `note.title` — which for a quick note is only the generated date title — into the heading field. An empty heading means "unnamed", so the generated title looked like text the owner had typed.
+- **Fix:** an unnamed note now loads with an **empty** heading and keeps its `createdAt`, and the empty field shows the date title as grey placeholder text (`headingPlaceholder`). `unnamed` is set from `note.named`. A note becomes named only when a heading is actually typed.
+- **Avoid next time:** a value the app generates (a date title, a file name) must never be loaded into an input field, because the save code cannot tell it from user input.

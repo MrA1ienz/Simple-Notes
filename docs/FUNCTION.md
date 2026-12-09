@@ -160,14 +160,16 @@ Updated for the full build (N0–N5). Nothing here has been tested on the phone 
 
 ### app/src/main/java/dev/local/simplenotes/ui/write/WriteViewModel.kt
 - **Does:** holds heading, body (`TextFieldValue`), list mode, createdAt and the file id. Loads an existing note once, saves (blocking and background), toggles list mode, adds prefixes after a load.
-- **Watch out:** `id` is kept and updated after every save so an edit never makes a copy (T2).
-- **Last changed:** Phase N1.1–N1.4, list mode N4.1
+- **Key parts:** `unnamed` and `headingPlaceholder` — a quick note loads with an **empty** heading, and its date title is only grey placeholder text.
+- **Watch out:** `id` is kept and updated after every save so an edit never makes a copy (T2). `createdAt` is kept too, so a quick note's date title never changes. Nothing the app generates is ever put into the heading field (E-009).
+- **Last changed:** Phase N1.1–N1.4, list mode N4.1, Review fix 2
 
 ### app/src/main/java/dev/local/simplenotes/ui/write/WriteScreen.kt
 - **Does:** B1. Grid button (left), list button (right, filled when active), title field, hairline, body field, Save button. Auto-saves in `ON_STOP`.
+- **Key parts:** the empty title field shows `vm.headingPlaceholder` — "Title" for a new note, the date title for a quick note.
 - **Uses:** WriteViewModel, NoteRepository (through the VM), ListText.
 - **Watch out:** auto-save on `ON_STOP`, never `onDestroy` (T1). Empty notes are skipped.
-- **Last changed:** Phase N1.2–N1.4, N4.1–N4.2
+- **Last changed:** Phase N1.2–N1.4, N4.1–N4.2, Review fix 2
 
 ### app/src/main/java/dev/local/simplenotes/ui/browse/BrowseViewModel.kt
 - **Does:** note list state, Named/Quick filter, refresh, rename, delete, and `groups()` which groups notes by day, newest first.
