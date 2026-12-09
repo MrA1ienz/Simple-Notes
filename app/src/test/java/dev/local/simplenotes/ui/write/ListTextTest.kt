@@ -100,6 +100,36 @@ class ListTextTest {
         assertEquals(3, edit.cursor)
     }
 
+    // ---------- Fix A: Backspace on the FIRST item ----------
+
+    @Test
+    fun backspaceOnTheOnlyEmptyItemKeepsOneEmptyItem() {
+        val edit = ListText.applyEdit("1. ", "1.", cursor = 2, style = ListStyle.Numbers)
+        assertEquals("1. ", edit.text)
+        assertEquals(3, edit.cursor)
+    }
+
+    @Test
+    fun backspaceOnTheFirstItemKeepsItsText() {
+        val edit = ListText.applyEdit("1. eggs", "1.eggs", cursor = 2, style = ListStyle.Numbers)
+        assertEquals("1. eggs", edit.text)
+        assertEquals(3, edit.cursor)
+    }
+
+    @Test
+    fun backspaceOnTheFirstBulletItemKeepsItsText() {
+        val edit = ListText.applyEdit("\u2022 a", "\u2022a", cursor = 1, style = ListStyle.Bullets)
+        assertEquals("\u2022 a", edit.text)
+        assertEquals(2, edit.cursor)
+    }
+
+    @Test
+    fun backspaceOnAnEmptyFirstItemDropsIt() {
+        val edit = ListText.applyEdit("1. \n2. b", "1.\n2. b", cursor = 2, style = ListStyle.Numbers)
+        assertEquals("1. b", edit.text)
+        assertEquals(3, edit.cursor)
+    }
+
     // ---------- Fix 3: strip needs the whole prefix ----------
 
     @Test

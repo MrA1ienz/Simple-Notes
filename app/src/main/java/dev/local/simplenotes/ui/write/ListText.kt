@@ -66,6 +66,7 @@ object ListText {
         val prefixLen = prefixLength(oldLines[lineIndex.coerceIn(0, oldLines.size - 1)], style)
 
         if (removed.isNotEmpty() && inserted.isEmpty()) {
+            val singleBackspace = removed.length == 1
             if (removed.all { it == '\n' } && lineIndex < oldItems.size - 1) {
                 // The newline between two lines went: join the two items (drop the second prefix).
                 return joinWithPrevious(oldItems, lineIndex + 1, style)
@@ -73,12 +74,12 @@ object ListText {
             if (inLine == 0 && lineIndex > 0 && removed.contains('\n')) {
                 return joinWithPrevious(oldItems, lineIndex, style)
             }
-            if (inLine < prefixLen && lineIndex > 0) {
+            if (singleBackspace && inLine < prefixLen) {
                 // The prefix of this line was hit: an empty item goes away, a full one joins above.
-                return if (oldItems[lineIndex].isEmpty()) {
-                    removeItem(oldItems, lineIndex, style)
-                } else {
-                    joinWithPrevious(oldItems, lineIndex, style)
+                return when {
+                    lineIndex == 0 -> firstItemPrefixHit(oldItems, style)
+                    oldItems[lineIndex].isEmpty() -> removeItem(oldItems, lineIndex, style)
+                    else -> joinWithPrevious(oldItems, lineIndex, style)
                 }
             }
         }
@@ -110,6 +111,19 @@ object ListText {
         var pos = 0
         for (i in 0 until line) pos += prefix(i, style).length + items[i].length + 1
         return pos + prefix(line, style).length + offset.coerceIn(0, items[line].length)
+    }
+
+    /**
+     * Backspace hit the prefix of the FIRST item. Nothing is above it, so the text stays and
+     * only the prefix is drawn again (E-014). An empty first item is dropped, unless it is the
+     * only item: then one empty item stays, so a list always has at least one line.
+     */
+    private fun firstItemPrefixHit(items: List<String>, style: ListStyle): ListEdit {
+        if (items[0].isNotEmpty()) {
+            return ListEdit(render(items, style), positionOf(items, style, 0, 0))
+        }
+        val left = items.drop(1).ifEmpty { listOf("") }
+        return ListEdit(render(left, style), positionOf(left, style, 0, 0))
     }
 
     /** Joins item [index] onto item [index] - 1; the cursor stays at the join. */

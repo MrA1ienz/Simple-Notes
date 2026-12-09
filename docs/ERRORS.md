@@ -122,3 +122,10 @@ Never delete entries. Search this file before fixing a new error.
 - **Cause:** notes were grouped by the drawn text "d MMMM", which has no year. Two different days with the same text became one group.
 - **Fix:** `NoteFormat.dateOf()` gives the real `LocalDate`; `groups()` groups by that and sorts newest first. `dayHeading(date)` shows "TODAY", "YESTERDAY", "7 DECEMBER" for the current year, and "7 DECEMBER 2025" for any other year.
 - **Avoid next time:** group by the value, not by the label. Add the year to any date label that can be older than the current year.
+
+## E-014 — 2026-12-09 — Review fix A — Backspace on the first item added a stray "1."
+- **Symptom:** in list mode, Backspace on the first item showed "1. 1. eggs" (or "• • a"). On an empty first item a second prefix appeared.
+- **Where:** `ui/write/ListText.kt` (`applyEdit`).
+- **Cause:** prefix damage was only handled when `lineIndex > 0`. Line 0 fell through to the typing path, where `strip()` cannot remove a damaged prefix such as "1." (no space), so the broken prefix stayed in the item and a new prefix was drawn in front of it.
+- **Fix:** a one-character Backspace that hits the prefix of line 0 now goes to `firstItemPrefixHit()`. The text stays and the cursor sits right after the prefix. An empty first item is dropped and the next item moves up; if it is the only item, one empty item stays, so a list always has at least one line.
+- **Avoid next time:** every rule that talks about "the line above" must also say what happens on the first line.
