@@ -1,0 +1,171 @@
+// B1 - Write. Heading, hairline, body, Save, saved-notes button, list-mode button.
+package dev.local.simplenotes.ui.write
+
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.imePadding
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.statusBarsPadding
+import androidx.compose.foundation.layout.navigationBarsPadding
+import androidx.compose.foundation.text.BasicTextField
+import androidx.compose.foundation.text.KeyboardOptions
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.DisposableEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.rememberUpdatedState
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.focus.FocusRequester
+import androidx.compose.ui.focus.focusRequester
+import androidx.compose.ui.graphics.SolidColor
+import androidx.lifecycle.compose.LocalLifecycleOwner
+import androidx.compose.ui.text.input.ImeAction
+import androidx.compose.ui.text.input.TextFieldValue
+import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.dp
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.LifecycleEventObserver
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import androidx.lifecycle.viewmodel.compose.viewModel
+import dev.local.simplenotes.AppGraph
+import dev.local.simplenotes.R
+import dev.local.simplenotes.data.settings.AppSettings
+import dev.local.simplenotes.ui.theme.FilledButton
+import dev.local.simplenotes.ui.theme.HairlineDivider
+import dev.local.simplenotes.ui.theme.LocalAppColors
+import dev.local.simplenotes.ui.theme.TopIconButton
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
+
+@Composable
+fun WriteScreen(noteId: String?, onOpenBrowse: () -> Unit) {
+    val vm = viewModel<WriteViewModel>(
+        key = "write-${noteId ?: "new"}",
+        initializer = { WriteViewModel(AppGraph.notes, noteId) },
+    )
+    val colors = LocalAppColors.current
+    val settings by AppGraph.settings.settings.collectAsStateWithLifecycle(initialValue = AppSettings())
+    val style by rememberUpdatedState(settings.listStyle)
+    val scope = rememberCoroutineScope()
+    val bodyFocus = androidx.compose.runtime.remember { FocusRequester() }
+
+    // Auto-save when the note is left: app swiped away, Home, phone locked (trap T1).
+    val lifecycleOwner = LocalLifecycleOwner.current
+    DisposableEffect(lifecycleOwner) {
+        val observer = LifecycleEventObserver { _, event ->
+            if (event == Lifecycle.Event.ON_STOP) vm.saveInBackground(style)
+        }
+        lifecycleOwner.lifecycle.addObserver(observer)
+        onDispose { lifecycleOwner.lifecycle.removeObserver(observer) }
+    }
+
+    // A list note loaded from disk gets its numbers/bullets here, using the saved list style.
+    androidx.compose.runtime.LaunchedEffect(vm.loadToken, style) {
+        vm.ensureListRendered(style)
+    }
+
+    fun saveAndLeave(goToBrowse: Boolean) {
+        scope.launch {
+            withContext(Dispatchers.IO) { vm.saveBlocking(style) }
+            if (goToBrowse) onOpenBrowse()
+        }
+    }
+
+    Column(
+        modifier = Modifier
+            .fillMaxSize()
+            .statusBarsPadding()
+            .imePadding()
+            .navigationBarsPadding()
+            .padding(horizontal = 24.dp)
+    ) {
+        Spacer(Modifier.height(24.dp))
+        Row(
+            modifier = Modifier.fillMaxWidth(),
+            horizontalArrangement = Arrangement.SpaceBetween,
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            TopIconButton(R.drawable.ic_grid, "Saved notes", onClick = { saveAndLeave(true) })
+            TopIconButton(
+                icon = R.drawable.ic_list,
+                label = if (vm.listMode) "List mode on" else "List mode off",
+                active = vm.listMode,
+                onClick = { vm.toggleList(style) },
+            )
+        }
+
+        Spacer(Modifier.height(24.dp))
+
+        BasicTextField(
+            value = vm.heading,
+            onValueChange = { vm.heading = it },
+            modifier = Modifier.fillMaxWidth(),
+            singleLine = true,
+            textStyle = MaterialTheme.typography.headlineMedium.copy(color = colors.text),
+            cursorBrush = SolidColor(colors.text),
+            keyboardOptions = KeyboardOptions(imeAction = ImeAction.Next),
+            decorationBox = { inner ->
+                Box {
+                    if (vm.heading.text.isEmpty()) {
+                        Text(
+                            text = "Title",
+                            style = MaterialTheme.typography.headlineMedium,
+                            color = colors.faint,
+                        )
+                    }
+                    inner()
+                }
+            },
+        )
+
+        Spacer(Modifier.height(16.dp))
+        HairlineDivider(Modifier.fillMaxWidth())
+        Spacer(Modifier.height(16.dp))
+
+        BasicTextField(
+            value = vm.body,
+            onValueChange = { value ->
+                if (vm.listMode) vm.onListBodyChange(value, style) else vm.body = value
+            },
+            modifier = Modifier
+                .fillMaxWidth()
+                .weight(1f)
+                .focusRequester(bodyFocus),
+            textStyle = MaterialTheme.typography.bodyLarge.copy(color = colors.text),
+            cursorBrush = SolidColor(colors.text),
+            decorationBox = { inner ->
+                Box(Modifier.fillMaxSize()) {
+                    if (vm.body.text.isEmpty()) {
+                        Text(
+                            text = "Write something",
+                            style = MaterialTheme.typography.bodyLarge,
+                            color = colors.faint,
+                            maxLines = 1,
+                            overflow = TextOverflow.Ellipsis,
+                        )
+                    }
+                    inner()
+                }
+            },
+        )
+
+        Row(
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(vertical = 16.dp),
+            horizontalArrangement = Arrangement.End,
+        ) {
+            FilledButton(text = "Save", onClick = { saveAndLeave(true) })
+        }
+    }
+}
