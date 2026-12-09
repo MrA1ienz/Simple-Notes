@@ -136,3 +136,10 @@ Never delete entries. Search this file before fixing a new error.
 - **Cause:** the join/remove shortcuts fired for any deletion that started at column 0 of a later item or inside its prefix, and they rebuilt the list from the OLD items. What the owner had just deleted was never looked at.
 - **Fix:** the shortcuts now run only for a one-character Backspace on a prefix, or for a deletion of newlines only. Every other deletion (a selection, a cut, a replace) is applied to the typed text and then re-read with `strip()` and redrawn, so deleted text cannot come back.
 - **Avoid next time:** a shortcut that rebuilds state from the old value must check that the edit really is the one it was written for.
+
+## E-016 — 2026-12-09 — Review fix C — rotation cleared the note after a reopen
+- **Symptom:** type a note, press Home, open the app again (blank note, correct), type, then rotate the phone: the text was gone and the screen was empty.
+- **Where:** `MainActivity.kt` (`noteSession`), `ui/write/WriteScreen.kt` (ViewModel key).
+- **Cause:** `noteSession` was kept with plain `remember`, so it went back to 0 when the Activity was recreated (rotation, dark-mode change). The restored entry had its ViewModel under the key `write-new-1`, but the screen asked for `write-new-0`, so Compose made a new, empty ViewModel.
+- **Fix:** `sessionKey` is gone. A blank note now comes from a **new back stack entry**: `startFreshNote()` pops the old entry and pushes a new one, and a new entry always has its own ViewModelStore. The key is `write-<noteId>` again, so a restored entry finds its own ViewModel and keeps the text.
+- **Avoid next time:** a ViewModel key must be stable for the life of one back stack entry. To get fresh state, make a fresh entry, not a fresh key.

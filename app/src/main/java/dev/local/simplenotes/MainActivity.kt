@@ -10,8 +10,6 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
-import androidx.compose.runtime.remember
-import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.navigation.NavType
@@ -60,10 +58,11 @@ class MainActivity : ComponentActivity() {
                 val colors = LocalAppColors.current
                 val restarts = restartSignal.intValue
 
-                // New key for WriteViewModel: it forces a fresh, empty B1 (E-012).
-                var noteSession by remember { mutableIntStateOf(0) }
-
-                /** Opens a blank B1 and drops everything else from the back stack. */
+                /**
+                 * Opens a blank B1 and drops everything else from the back stack. The old entry
+                 * is popped, so its ViewModelStore goes with it and the new entry gets a new
+                 * WriteViewModel with empty text (E-012, E-016).
+                 */
                 fun startFreshNote() {
                     navController.navigate(WRITE_ROUTE) {
                         popUpTo(navController.graph.id) { inclusive = false }
@@ -74,7 +73,6 @@ class MainActivity : ComponentActivity() {
                 LaunchedEffect(restarts) {
                     if (restarts == 0) return@LaunchedEffect
                     AppGraph.notes.awaitBackgroundSaves()
-                    noteSession += 1
                     startFreshNote()
                 }
 
@@ -106,7 +104,6 @@ class MainActivity : ComponentActivity() {
                     ) { entry ->
                         WriteScreen(
                             noteId = entry.arguments?.getString("noteId"),
-                            sessionKey = noteSession,
                             onOpenBrowse = { goToBrowse() },
                         )
                     }

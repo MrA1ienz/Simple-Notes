@@ -114,9 +114,9 @@ Updated for the full build (N0–N5). Nothing here has been tested on the phone 
 
 ### app/src/main/java/dev/local/simplenotes/MainActivity.kt
 - **Does:** single activity. Reads the theme from DataStore, hosts the NavHost with graph route `root`: `write?noteId=`, `browse`, `read/{noteId}`, `settings`.
-- **Key parts:** `WRITE_ROUTE`, `BROWSE_ROUTE`, `ROOT_ROUTE`; `goToBrowse()` clears the whole back stack with `popUpTo(navController.graph.id) { inclusive = false }`; `onRestart()` bumps `restartSignal`, and a `LaunchedEffect` waits for the pending save, bumps `noteSession` and calls `startFreshNote()`.
-- **Watch out:** `startDestination` must be the **full** route `write?noteId={noteId}`, never `write`; the argument default fills `noteId = null`. `onRestart()` is the only place that starts a new note, because rotation does not call it (E-012).
-- **Last changed:** Review fixes 1, 5
+- **Key parts:** `WRITE_ROUTE`, `BROWSE_ROUTE`, `ROOT_ROUTE`; `goToBrowse()` clears the whole back stack with `popUpTo(navController.graph.id) { inclusive = false }`; `onRestart()` bumps `restartSignal`, and a `LaunchedEffect` waits for the pending save and calls `startFreshNote()`.
+- **Watch out:** `startDestination` must be the **full** route `write?noteId={noteId}`, never `write`; the argument default fills `noteId = null`. `onRestart()` is the only place that starts a new note, because rotation does not call it (E-012). A blank note comes from a **new back stack entry**, never from a new ViewModel key (E-016).
+- **Last changed:** Review fixes 1, 5, fix C
 
 ### app/src/main/java/dev/local/simplenotes/data/notes/Note.kt
 - **Does:** the note model: id (file name), title, body, createdAt, modifiedAt, named, isList, `isEmpty`.
@@ -173,10 +173,10 @@ Updated for the full build (N0–N5). Nothing here has been tested on the phone 
 
 ### app/src/main/java/dev/local/simplenotes/ui/write/WriteScreen.kt
 - **Does:** B1. Grid button (left), list button (right, filled when active), title field, hairline, body field, Save button. Auto-saves in `ON_STOP`.
-- **Key parts:** the empty title field shows `vm.headingPlaceholder` — "Title" for a new note, the date title for a quick note. The ViewModel key includes `sessionKey`, so the app can force a fresh blank note.
+- **Key parts:** the empty title field shows `vm.headingPlaceholder` — "Title" for a new note, the date title for a quick note. The ViewModel key is `write-<noteId>`, stable for the life of the entry, so rotation keeps the text.
 - **Uses:** WriteViewModel, NoteRepository (through the VM), ListText.
 - **Watch out:** auto-save on `ON_STOP`, never `onDestroy` (T1). Empty notes are skipped.
-- **Last changed:** Phase N1.2–N1.4, N4.1–N4.2, Review fixes 2, 5
+- **Last changed:** Phase N1.2–N1.4, N4.1–N4.2, Review fixes 2, 5, fix C
 
 ### app/src/main/java/dev/local/simplenotes/ui/browse/BrowseViewModel.kt
 - **Does:** note list state, Named/Quick filter, refresh, rename, delete, and `groups()` which groups notes by their real `LocalDate`, newest first.

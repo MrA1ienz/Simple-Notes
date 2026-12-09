@@ -47,14 +47,12 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 
-/**
- * @param sessionKey goes up when the app comes back after being left, so a NEW ViewModel is
- *   made and the old text is never shown again (SPEC B1, E-012).
- */
 @Composable
-fun WriteScreen(noteId: String?, sessionKey: Int = 0, onOpenBrowse: () -> Unit) {
+fun WriteScreen(noteId: String?, onOpenBrowse: () -> Unit) {
+    // The key stays the same for the life of this back stack entry. A blank note comes from a
+    // NEW entry (MainActivity.startFreshNote), not from a new key (E-012, E-016).
     val vm = viewModel<WriteViewModel>(
-        key = "write-${noteId ?: "new"}-$sessionKey",
+        key = "write-${noteId ?: "new"}",
         initializer = { WriteViewModel(AppGraph.notes, noteId) },
     )
     val colors = LocalAppColors.current
