@@ -114,9 +114,9 @@ Updated for the full build (N0–N5). Nothing here has been tested on the phone 
 
 ### app/src/main/java/dev/local/simplenotes/MainActivity.kt
 - **Does:** single activity. Reads the theme from DataStore, hosts the NavHost with graph route `root`: `write?noteId=`, `browse`, `read/{noteId}`, `settings`.
-- **Key parts:** `WRITE_ROUTE`, `BROWSE_ROUTE`, `ROOT_ROUTE`; `goToBrowse()` clears the whole back stack with `popUpTo(navController.graph.id) { inclusive = false }`.
-- **Watch out:** `startDestination` must be the **full** route `write?noteId={noteId}`, never `write`; the argument default fills `noteId = null`.
-- **Last changed:** Review fix 1
+- **Key parts:** `WRITE_ROUTE`, `BROWSE_ROUTE`, `ROOT_ROUTE`; `goToBrowse()` clears the whole back stack with `popUpTo(navController.graph.id) { inclusive = false }`; `onRestart()` bumps `restartSignal`, and a `LaunchedEffect` waits for the pending save, bumps `noteSession` and calls `startFreshNote()`.
+- **Watch out:** `startDestination` must be the **full** route `write?noteId={noteId}`, never `write`; the argument default fills `noteId = null`. `onRestart()` is the only place that starts a new note, because rotation does not call it (E-012).
+- **Last changed:** Review fixes 1, 5
 
 ### app/src/main/java/dev/local/simplenotes/data/notes/Note.kt
 - **Does:** the note model: id (file name), title, body, createdAt, modifiedAt, named, isList, `isEmpty`.
@@ -129,10 +129,10 @@ Updated for the full build (N0–N5). Nothing here has been tested on the phone 
 - **Last changed:** Phase N1.1 (date group headings used from N2.2)
 
 ### app/src/main/java/dev/local/simplenotes/data/notes/NoteRepository.kt
-- **Does:** saves, loads, lists, renames and deletes note files in `filesDir/notes/`. `save` overwrites the same file when an id is given (no duplicate). `rename` writes the new file first, then deletes the old one. `saveInBackground` writes off the main thread and reports the saved id.
-- **Key parts:** `uniqueName()` = safe title + unique suffix; `writeAtomically()` = temp file then rename.
-- **Watch out:** empty notes are never written (trap T5); file names are made safe (T3) and unique (T4).
-- **Last changed:** Phase N1.1, background callback in N1.4, rename in N2.4
+- **Does:** saves, loads, lists, renames and deletes note files in `filesDir/notes/`. `save` overwrites the same file when an id is given (no duplicate). `rename` writes the new file first, then deletes the old one. `saveInBackground` writes off the main thread, reports the saved id and returns its `Job`.
+- **Key parts:** `uniqueName()` = safe title + unique suffix; `writeAtomically()` = temp file then rename; `awaitBackgroundSaves()` = waits for `lastSave` (B1 uses it before it opens a blank note).
+- **Watch out:** empty notes are never written (trap T5); file names are made safe (T3) and unique (T4). Never start a new note before `awaitBackgroundSaves()` returns (E-012).
+- **Last changed:** Phase N1.1, background callback in N1.4, rename in N2.4, Review fix 5
 
 ### app/src/main/java/dev/local/simplenotes/data/settings/SettingsRepository.kt
 - **Does:** DataStore (Preferences) for theme (AMOLED/Dark/Light) and list style (numbers/bullets), plus the `AppSettings` data class and the two enums.
@@ -172,10 +172,10 @@ Updated for the full build (N0–N5). Nothing here has been tested on the phone 
 
 ### app/src/main/java/dev/local/simplenotes/ui/write/WriteScreen.kt
 - **Does:** B1. Grid button (left), list button (right, filled when active), title field, hairline, body field, Save button. Auto-saves in `ON_STOP`.
-- **Key parts:** the empty title field shows `vm.headingPlaceholder` — "Title" for a new note, the date title for a quick note.
+- **Key parts:** the empty title field shows `vm.headingPlaceholder` — "Title" for a new note, the date title for a quick note. The ViewModel key includes `sessionKey`, so the app can force a fresh blank note.
 - **Uses:** WriteViewModel, NoteRepository (through the VM), ListText.
 - **Watch out:** auto-save on `ON_STOP`, never `onDestroy` (T1). Empty notes are skipped.
-- **Last changed:** Phase N1.2–N1.4, N4.1–N4.2, Review fix 2
+- **Last changed:** Phase N1.2–N1.4, N4.1–N4.2, Review fixes 2, 5
 
 ### app/src/main/java/dev/local/simplenotes/ui/browse/BrowseViewModel.kt
 - **Does:** note list state, Named/Quick filter, refresh, rename, delete, and `groups()` which groups notes by day, newest first.

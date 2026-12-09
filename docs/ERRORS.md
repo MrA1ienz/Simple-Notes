@@ -108,3 +108,10 @@ Never delete entries. Search this file before fixing a new error.
 - **Cause:** every keystroke was stripped and re-drawn, so a deleted prefix was put back immediately. The code never asked *what* the edit meant.
 - **Fix:** `ListText.applyEdit(current, next, cursor, style)` returns `ListEdit(text, cursor)` and reads the change: a damaged prefix (`2.` with no space, a lone `•`, nothing left) removes the item and puts the cursor at the end of the item above; text deleted at the start of an item (or the newline before it) joins it to the item above; anything else is normal typing with renumbering. `onListBodyChange` now only calls it.
 - **Avoid next time:** when the app re-draws what the owner types, read the edit first — a re-render that ignores intent undoes the owner's deletion.
+
+## E-012 — 2026-12-09 — Review fix 5 — reopening the app showed the old note
+- **Symptom:** after pressing Home and returning to the app, the note that was left was still on B1. SPEC B1 wants a new blank note every time the app opens, and the old note in B2.
+- **Where:** `MainActivity.kt`, `ui/write/WriteScreen.kt`, `data/notes/NoteRepository.kt`.
+- **Cause:** nothing reacted to the activity coming back from STOPPED, and the WriteViewModel stayed in the back stack entry, so its old text was simply drawn again.
+- **Fix:** `onRestart()` bumps `restartSignal` (rotation never calls it). A `LaunchedEffect` then waits for `NoteRepository.awaitBackgroundSaves()` (the ON_STOP save of the note just left), bumps `noteSession`, and opens `WRITE_ROUTE` with `popUpTo(graph.id)`. The new `sessionKey` goes into the ViewModel key, so no old text can come back. `saveInBackground` now returns a `Job` and remembers it in `lastSave`.
+- **Avoid next time:** a new-note screen must own a new ViewModel; and a save that runs in the background must be waitable before the screen moves on.

@@ -7,7 +7,11 @@ import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.navigation.NavType
@@ -34,6 +38,17 @@ private const val ROOT_ROUTE = "root"
 
 class MainActivity : ComponentActivity() {
 
+    /**
+     * Goes up by one in `onRestart()`. That is the moment the app comes back after being left
+     * (Home, another app), and SPEC B1 wants a new blank note then. Rotation never calls it.
+     */
+    private val restartSignal = mutableIntStateOf(0)
+
+    override fun onRestart() {
+        super.onRestart()
+        restartSignal.intValue += 1
+    }
+
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
@@ -43,8 +58,27 @@ class MainActivity : ComponentActivity() {
             SimpleNotesTheme(themeMode = settings.theme) {
                 val navController = rememberNavController()
                 val colors = LocalAppColors.current
+                val restarts = restartSignal.intValue
 
-                // Clears the whole back stack. `graph.id` cannot fail to resolve (E-009).
+                // New key for WriteViewModel: it forces a fresh, empty B1 (E-012).
+                var noteSession by remember { mutableIntStateOf(0) }
+
+                /** Opens a blank B1 and drops everything else from the back stack. */
+                fun startFreshNote() {
+                    navController.navigate(WRITE_ROUTE) {
+                        popUpTo(navController.graph.id) { inclusive = false }
+                    }
+                }
+
+                // SPEC B1: after the app was left, save the old note first, then start a new one.
+                LaunchedEffect(restarts) {
+                    if (restarts == 0) return@LaunchedEffect
+                    AppGraph.notes.awaitBackgroundSaves()
+                    noteSession += 1
+                    startFreshNote()
+                }
+
+                // Clears the whole back stack. `graph.id` cannot fail to resolve (E-008).
                 fun goToBrowse() {
                     navController.navigate(BROWSE_ROUTE) {
                         popUpTo(navController.graph.id) { inclusive = false }
@@ -72,6 +106,7 @@ class MainActivity : ComponentActivity() {
                     ) { entry ->
                         WriteScreen(
                             noteId = entry.arguments?.getString("noteId"),
+                            sessionKey = noteSession,
                             onOpenBrowse = { goToBrowse() },
                         )
                     }

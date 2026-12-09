@@ -5,6 +5,7 @@ import android.content.Context
 import android.util.Log
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.Job
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.launch
 import java.io.File
@@ -63,6 +64,10 @@ class NoteRepository(private val context: Context) {
         return fileName
     }
 
+    /** Last fire-and-forget save, so a new note can wait for it (see `awaitBackgroundSaves`). */
+    @Volatile
+    private var lastSave: Job? = null
+
     /** Saves without waiting. Used when the app is leaving (ON_STOP). */
     fun saveInBackground(
         id: String?,
@@ -71,12 +76,26 @@ class NoteRepository(private val context: Context) {
         isList: Boolean,
         createdAt: Long,
         onSaved: (String?) -> Unit = {},
-    ) {
-        background.launch {
+    ): Job {
+        val job = background.launch {
             val savedId = runCatching { save(id, title, body, isList, createdAt) }
                 .onFailure { Log.e(TAG, "Background save failed", it) }
                 .getOrNull()
             onSaved(savedId)
+        }
+        lastSave = job
+        return job
+    }
+
+    /**
+     * Waits until the background saves have written their files. B1 calls this before it opens
+     * a new blank note, so the note that was just left is already on disk (SPEC B1, E-012).
+     */
+    suspend fun awaitBackgroundSaves() {
+        while (true) {
+            val job = lastSave ?: return
+            job.join()
+            if (lastSave === job) return
         }
     }
 
