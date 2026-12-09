@@ -115,3 +115,10 @@ Never delete entries. Search this file before fixing a new error.
 - **Cause:** nothing reacted to the activity coming back from STOPPED, and the WriteViewModel stayed in the back stack entry, so its old text was simply drawn again.
 - **Fix:** `onRestart()` bumps `restartSignal` (rotation never calls it). A `LaunchedEffect` then waits for `NoteRepository.awaitBackgroundSaves()` (the ON_STOP save of the note just left), bumps `noteSession`, and opens `WRITE_ROUTE` with `popUpTo(graph.id)`. The new `sessionKey` goes into the ViewModel key, so no old text can come back. `saveInBackground` now returns a `Job` and remembers it in `lastSave`.
 - **Avoid next time:** a new-note screen must own a new ViewModel; and a save that runs in the background must be waitable before the screen moves on.
+
+## E-013 — 2026-12-09 — Review fix 6 — date groups ignored the year
+- **Symptom:** notes from two different years sat under one "7 DECEMBER" heading, and the group order depended on the notes in it.
+- **Where:** `ui/browse/BrowseViewModel.kt` (`groups`), `data/notes/NoteFormat.kt` (`dayHeading`).
+- **Cause:** notes were grouped by the drawn text "d MMMM", which has no year. Two different days with the same text became one group.
+- **Fix:** `NoteFormat.dateOf()` gives the real `LocalDate`; `groups()` groups by that and sorts newest first. `dayHeading(date)` shows "TODAY", "YESTERDAY", "7 DECEMBER" for the current year, and "7 DECEMBER 2025" for any other year.
+- **Avoid next time:** group by the value, not by the label. Add the year to any date label that can be older than the current year.

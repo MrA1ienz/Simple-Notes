@@ -26,6 +26,8 @@ object NoteFormat {
         DateTimeFormatter.ofPattern("d MMMM, HH:mm", Locale.ENGLISH)
     private val dayFormatter: DateTimeFormatter =
         DateTimeFormatter.ofPattern("d MMMM", Locale.ENGLISH)
+    private val dayWithYearFormatter: DateTimeFormatter =
+        DateTimeFormatter.ofPattern("d MMMM yyyy", Locale.ENGLISH)
 
     fun encode(note: Note): String = buildString {
         append(MAGIC).append('\n')
@@ -96,14 +98,19 @@ object NoteFormat {
     /** Timestamp shown on B4, for example "9 December, 10:42". */
     fun fullDate(epochMillis: Long): String = defaultTitle(epochMillis)
 
-    /** Heading for B2 groups: "TODAY", "YESTERDAY" or "7 DECEMBER". */
-    fun dayHeading(epochMillis: Long, today: LocalDate = LocalDate.now()): String {
-        val date = Instant.ofEpochMilli(epochMillis).atZone(ZoneId.systemDefault()).toLocalDate()
-        return when (date) {
-            today -> "TODAY"
-            today.minusDays(1) -> "YESTERDAY"
-            else -> date.format(dayFormatter).uppercase(Locale.ENGLISH)
-        }
+    /** The calendar day of a note. Grouping uses this, not the drawn text (E-013). */
+    fun dateOf(epochMillis: Long): LocalDate =
+        Instant.ofEpochMilli(epochMillis).atZone(ZoneId.systemDefault()).toLocalDate()
+
+    /** Heading for B2 groups: "TODAY", "YESTERDAY", "7 DECEMBER" or "7 DECEMBER 2025". */
+    fun dayHeading(epochMillis: Long, today: LocalDate = LocalDate.now()): String =
+        dayHeading(dateOf(epochMillis), today)
+
+    fun dayHeading(date: LocalDate, today: LocalDate = LocalDate.now()): String = when {
+        date == today -> "TODAY"
+        date == today.minusDays(1) -> "YESTERDAY"
+        date.year == today.year -> date.format(dayFormatter).uppercase(Locale.ENGLISH)
+        else -> date.format(dayWithYearFormatter).uppercase(Locale.ENGLISH)
     }
 
     fun titleFromFileName(id: String): String =

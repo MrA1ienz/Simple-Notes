@@ -47,11 +47,17 @@ class BrowseViewModel(private val repo: NoteRepository) : ViewModel() {
         }
     }
 
-    /** Notes of one kind, grouped by creation day, newest first. */
+    /**
+     * Notes of one kind, grouped by their real creation date, newest first.
+     * The heading is worked out from that date, so a group can never hold two days and
+     * another year gets its year in the heading (E-013).
+     */
     fun groups(notes: List<Note>, named: Boolean): List<NoteGroup> =
         notes.filter { it.named == named }
-            .sortedByDescending { it.createdAt }
-            .groupBy { NoteFormat.dayHeading(it.createdAt) }
-            .map { (label, list) -> NoteGroup(label, list) }
-            .sortedByDescending { group -> group.notes.first().createdAt }
+            .groupBy { NoteFormat.dateOf(it.createdAt) }
+            .toList()
+            .sortedByDescending { (date, _) -> date }
+            .map { (date, list) ->
+                NoteGroup(NoteFormat.dayHeading(date), list.sortedByDescending { it.createdAt })
+            }
 }

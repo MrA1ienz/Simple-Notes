@@ -124,9 +124,10 @@ Updated for the full build (N0–N5). Nothing here has been tested on the phone 
 - **Last changed:** Phase N1.1
 
 ### app/src/main/java/dev/local/simplenotes/data/notes/NoteFormat.kt
-- **Does:** the note file format. Writes the `SN1` header (title, created, modified, named, list, `--`) and reads it back. Also date helpers: `defaultTitle`, `fullDate`, `dayHeading`.
-- **Watch out:** **format is locked after N1.** Files without the header are still read as plain text, so older notes never break.
-- **Last changed:** Phase N1.1 (date group headings used from N2.2)
+- **Does:** the note file format. Writes the `SN1` header (title, created, modified, named, list, `--`) and reads it back. Also date helpers: `dateOf`, `defaultTitle`, `fullDate`, `dayHeading`.
+- **Key parts:** `dateOf(epochMillis)` = the real `LocalDate` used for grouping; `dayHeading` = "TODAY" / "YESTERDAY" / "7 DECEMBER" / "7 DECEMBER 2025".
+- **Watch out:** **format is locked after N1.** Files without the header are still read as plain text, so older notes never break. A heading for another year must keep its year (E-013).
+- **Last changed:** Phase N1.1 (date group headings used from N2.2), Review fix 6
 
 ### app/src/main/java/dev/local/simplenotes/data/notes/NoteRepository.kt
 - **Does:** saves, loads, lists, renames and deletes note files in `filesDir/notes/`. `save` overwrites the same file when an id is given (no duplicate). `rename` writes the new file first, then deletes the old one. `saveInBackground` writes off the main thread, reports the saved id and returns its `Job`.
@@ -178,8 +179,10 @@ Updated for the full build (N0–N5). Nothing here has been tested on the phone 
 - **Last changed:** Phase N1.2–N1.4, N4.1–N4.2, Review fixes 2, 5
 
 ### app/src/main/java/dev/local/simplenotes/ui/browse/BrowseViewModel.kt
-- **Does:** note list state, Named/Quick filter, refresh, rename, delete, and `groups()` which groups notes by day, newest first.
-- **Last changed:** Phase N2.1–N2.4
+- **Does:** note list state, Named/Quick filter, refresh, rename, delete, and `groups()` which groups notes by their real `LocalDate`, newest first.
+- **Key parts:** `NoteGroup(label, notes)`; the label comes from `NoteFormat.dayHeading(date)`.
+- **Watch out:** group by the date, never by the label text (E-013).
+- **Last changed:** Phase N2.1–N2.4, Review fix 6
 
 ### app/src/main/java/dev/local/simplenotes/ui/browse/BrowseScreen.kt
 - **Does:** B2. Segmented Named/Quick pills, settings button, day headings, 2-column cards (title + 3-line preview), long-press panel with Rename / Delete, rename dialog, delete confirmation.
