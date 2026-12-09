@@ -1,0 +1,193 @@
+<!DOCTYPE html><html lang="en"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>SimpleNotes — Write (List Mode)</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'primary': '#F5F5F5',
+        'on-primary': '#000000',
+        'surface': '#000000',
+        'on-surface': '#F5F5F5',
+        'surface-container': '#121212',
+        'on-surface-container': '#F5F5F5',
+        'surface-container-high': '#1C1C1C',
+        'on-surface-container-high': '#F5F5F5',
+        'surface-dim': '#0D0D0D',
+        'on-surface-variant': '#9E9E9E',
+        'outline': '#262626',
+        'outline-variant': '#383838',
+      },
+      borderRadius: {
+        'sm': '8px',
+        'DEFAULT': '14px',
+        'md': '16px',
+        'lg': '24px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '16px',
+        'gutter-lg': '24px',
+        'gutter-xl': '32px',
+        'section': '48px',
+        'page-margin': '24px',
+      },
+      fontFamily: {
+        'display': ['"Inter"', 'sans-serif'],
+        'headline': ['"Inter"', 'sans-serif'],
+        'title': ['"Inter"', 'sans-serif'],
+        'body': ['"Inter"', 'sans-serif'],
+        'label': ['"Inter"', 'sans-serif'],
+      },
+      fontSize: {
+        'display-clock': ['96px', { lineHeight: '96px', letterSpacing: '-2px', fontWeight: '300' }],
+        'display-clock-mobile': ['32px', { lineHeight: '36px', letterSpacing: '-1px', fontWeight: '300' }],
+        'display-timer': ['64px', { lineHeight: '72px', letterSpacing: '-1.5px', fontWeight: '300' }],
+        'display-timer-mobile': ['32px', { lineHeight: '36px', letterSpacing: '-0.5px', fontWeight: '300' }],
+        'display-total': ['56px', { lineHeight: '64px', letterSpacing: '-1px', fontWeight: '100' }],
+        'display-total-mobile': ['32px', { lineHeight: '36px', letterSpacing: '-0.5px', fontWeight: '100' }],
+        'headline-lg': ['28px', { lineHeight: '36px', letterSpacing: '-0.4px', fontWeight: '300' }],
+        'headline-md': ['24px', { lineHeight: '32px', letterSpacing: '-0.3px', fontWeight: '500' }],
+        'title-lg': ['20px', { lineHeight: '28px', letterSpacing: '-0.2px', fontWeight: '500' }],
+        'title-md': ['18px', { lineHeight: '24px', letterSpacing: '-0.1px', fontWeight: '500' }],
+        'body-lg': ['16px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-md': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '400' }],
+        'label-tile': ['13px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '400' }],
+        'label-lg': ['15px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '500' }],
+        'label-md': ['13px', { lineHeight: '18px', letterSpacing: '0.1px', fontWeight: '500' }],
+        'label-sm': ['11px', { lineHeight: '16px', letterSpacing: '0.8px', fontWeight: '500' }],
+      },
+      transitionDuration: {
+        'state-change': '120ms',
+        'surface-enter': '200ms',
+        'surface-exit': '150ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+        'surface-exit': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+        'surface-exit': 'cubic-bezier(0.3, 0, 1, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@100;300;400;500;600&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>.material-symbols-outlined { display: inline-block; width: 1em; height: 1em; line-height: 1 !important; box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle; font-variation-settings: 'wght' 200; }</style>
+</head>
+<body class="bg-surface text-on-surface font-body antialiased">
+  <main class="min-h-[884px] bg-surface text-on-surface flex flex-col justify-between pt-gutter-xl" data-stitch-vh="min-h-[884px]===min-h-screen">
+    <!-- Top editor area -->
+    <div class="px-page-margin flex-1 flex flex-col gap-gutter-lg">
+      <!-- Top bar: Grid icon left, List icon active (white circle) right -->
+      <header class="flex items-center justify-between">
+        <button data-component-id="button-icon" data-component-type="button" data-component-variant="icon" type="button" aria-label="Saved notes" class="inline-flex items-center justify-center w-10 h-10 -ml-2 rounded-full text-on-surface">
+          <span class="material-symbols-outlined text-title-lg" aria-hidden="true">grid_view</span>
+        </button>
+        <button data-component-id="button-icon-active" data-component-type="button" data-component-variant="icon" type="button" aria-label="List mode active" aria-pressed="true" class="inline-flex items-center justify-center w-10 h-10 -mr-2 rounded-full bg-primary text-on-primary">
+          <span class="material-symbols-outlined text-title-lg" aria-hidden="true">format_list_numbered</span>
+        </button>
+      </header>
+
+      <!-- Note title & numbered list -->
+      <div class="flex flex-col gap-gutter-md">
+        <h1 class="font-headline text-headline-md text-on-surface" data-design-text-token="headline-md">Grocery</h1>
+        <hr class="border-t border-outline">
+        <ol class="flex flex-col gap-gutter-sm font-body text-body-lg">
+          <li class="flex items-baseline gap-gutter-sm">
+            <span class="text-on-surface-variant tabular-nums" data-design-text-token="body-lg">1.</span>
+            <span class="text-on-surface" data-design-text-token="body-lg">Milk</span>
+          </li>
+          <li class="flex items-baseline gap-gutter-sm">
+            <span class="text-on-surface-variant tabular-nums" data-design-text-token="body-lg">2.</span>
+            <span class="text-on-surface" data-design-text-token="body-lg">Eggs</span>
+          </li>
+          <li class="flex items-baseline gap-gutter-sm">
+            <span class="text-on-surface-variant tabular-nums" data-design-text-token="body-lg">3.</span>
+            <span class="text-on-surface" data-design-text-token="body-lg">Bread</span>
+          </li>
+          <li class="flex items-center gap-gutter-sm">
+            <span class="text-on-surface-variant tabular-nums" data-design-text-token="body-lg">4.</span>
+            <span class="inline-block w-px h-5 bg-primary" aria-hidden="true"></span>
+          </li>
+        </ol>
+      </div>
+    </div>
+
+    <!-- Save button just above keyboard + Dark Android Keyboard -->
+    <div class="flex flex-col gap-gutter-md">
+      <div class="px-page-margin flex justify-end">
+        <button data-component-id="button-primary" data-component-type="button" data-component-variant="primary" type="button" class="inline-flex items-center justify-center bg-primary text-on-primary rounded px-gutter-lg py-gutter-sm font-label text-label-lg">
+          <span data-design-text-token="label-lg">Save</span>
+        </button>
+      </div>
+
+      <section aria-label="On-screen keyboard" class="bg-surface-dim border-t border-outline px-gutter-sm pt-gutter-md pb-gutter-lg flex flex-col gap-gutter-sm">
+        <div class="grid grid-cols-10 gap-1.5">
+          <div class="h-11 rounded-sm bg-surface-container-high flex items-center justify-center font-body text-body-md text-on-surface">q</div>
+          <div class="h-11 rounded-sm bg-surface-container-high flex items-center justify-center font-body text-body-md text-on-surface">w</div>
+          <div class="h-11 rounded-sm bg-surface-container-high flex items-center justify-center font-body text-body-md text-on-surface">e</div>
+          <div class="h-11 rounded-sm bg-surface-container-high flex items-center justify-center font-body text-body-md text-on-surface">r</div>
+          <div class="h-11 rounded-sm bg-surface-container-high flex items-center justify-center font-body text-body-md text-on-surface">t</div>
+          <div class="h-11 rounded-sm bg-surface-container-high flex items-center justify-center font-body text-body-md text-on-surface">y</div>
+          <div class="h-11 rounded-sm bg-surface-container-high flex items-center justify-center font-body text-body-md text-on-surface">u</div>
+          <div class="h-11 rounded-sm bg-surface-container-high flex items-center justify-center font-body text-body-md text-on-surface">i</div>
+          <div class="h-11 rounded-sm bg-surface-container-high flex items-center justify-center font-body text-body-md text-on-surface">o</div>
+          <div class="h-11 rounded-sm bg-surface-container-high flex items-center justify-center font-body text-body-md text-on-surface">p</div>
+        </div>
+        <div class="grid grid-cols-9 gap-1.5 px-gutter-md">
+          <div class="h-11 rounded-sm bg-surface-container-high flex items-center justify-center font-body text-body-md text-on-surface">a</div>
+          <div class="h-11 rounded-sm bg-surface-container-high flex items-center justify-center font-body text-body-md text-on-surface">s</div>
+          <div class="h-11 rounded-sm bg-surface-container-high flex items-center justify-center font-body text-body-md text-on-surface">d</div>
+          <div class="h-11 rounded-sm bg-surface-container-high flex items-center justify-center font-body text-body-md text-on-surface">f</div>
+          <div class="h-11 rounded-sm bg-surface-container-high flex items-center justify-center font-body text-body-md text-on-surface">g</div>
+          <div class="h-11 rounded-sm bg-surface-container-high flex items-center justify-center font-body text-body-md text-on-surface">h</div>
+          <div class="h-11 rounded-sm bg-surface-container-high flex items-center justify-center font-body text-body-md text-on-surface">j</div>
+          <div class="h-11 rounded-sm bg-surface-container-high flex items-center justify-center font-body text-body-md text-on-surface">k</div>
+          <div class="h-11 rounded-sm bg-surface-container-high flex items-center justify-center font-body text-body-md text-on-surface">l</div>
+        </div>
+        <div class="flex items-center gap-1.5">
+          <div class="h-11 w-12 rounded-sm bg-surface-container flex items-center justify-center text-on-surface-variant">
+            <span class="material-symbols-outlined text-title-md" aria-hidden="true">arrow_upward</span>
+          </div>
+          <div class="grid grid-cols-7 gap-1.5 flex-1">
+            <div class="h-11 rounded-sm bg-surface-container-high flex items-center justify-center font-body text-body-md text-on-surface">z</div>
+            <div class="h-11 rounded-sm bg-surface-container-high flex items-center justify-center font-body text-body-md text-on-surface">x</div>
+            <div class="h-11 rounded-sm bg-surface-container-high flex items-center justify-center font-body text-body-md text-on-surface">c</div>
+            <div class="h-11 rounded-sm bg-surface-container-high flex items-center justify-center font-body text-body-md text-on-surface">v</div>
+            <div class="h-11 rounded-sm bg-surface-container-high flex items-center justify-center font-body text-body-md text-on-surface">b</div>
+            <div class="h-11 rounded-sm bg-surface-container-high flex items-center justify-center font-body text-body-md text-on-surface">n</div>
+            <div class="h-11 rounded-sm bg-surface-container-high flex items-center justify-center font-body text-body-md text-on-surface">m</div>
+          </div>
+          <div class="h-11 w-12 rounded-sm bg-surface-container flex items-center justify-center text-on-surface-variant">
+            <span class="material-symbols-outlined text-title-md" aria-hidden="true">backspace</span>
+          </div>
+        </div>
+        <div class="flex items-center gap-1.5">
+          <div class="h-11 w-14 rounded-sm bg-surface-container flex items-center justify-center font-label text-label-md text-on-surface-variant">?123</div>
+          <div class="h-11 w-10 rounded-sm bg-surface-container-high flex items-center justify-center font-body text-body-md text-on-surface">,</div>
+          <div class="h-11 flex-1 rounded-sm bg-surface-container-high flex items-center justify-center font-label text-label-md text-on-surface-variant">English</div>
+          <div class="h-11 w-10 rounded-sm bg-surface-container-high flex items-center justify-center font-body text-body-md text-on-surface">.</div>
+          <div class="h-11 w-14 rounded-sm bg-primary flex items-center justify-center text-on-primary">
+            <span class="material-symbols-outlined text-title-md" aria-hidden="true">keyboard_return</span>
+          </div>
+        </div>
+      </section>
+    </div>
+  </main>
+
+
+</body></html>
