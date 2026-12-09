@@ -248,3 +248,17 @@ Never delete entries. Search this file before fixing a new error.
 - **Cause:** the generated date title was put into the input field (the E-009 trap again).
 - **Fix:** a quick note's rename field starts empty and shows the date title as grey placeholder; an empty or unchanged title does nothing.
 - **Avoid next time:** see E-009 — generated values are placeholders, never input text.
+
+## E-032 — 2026-12-10 — Review round 7 fix — Enter on a middle item put the cursor in the next item
+- **Symptom:** list "1. a / 2. b", Enter after "a", type "x": the result was "1. a / 2.  / 3. xb" instead of "1. a / 2. x / 3. b". Same on an empty middle item.
+- **Where:** `ui/write/ListText.kt` (`applyEdit`).
+- **Cause:** the new newline looks the same to the diff as a newline typed at column 0 of the NEXT line, which is "inside its prefix", so the E-025 rule moved it behind the next item's prefix and set the cursor there. The tests checked only the text, not the cursor.
+- **Fix:** a newline inserted at column 0 of a later line skips the E-025 move and goes through the typing path, which uses the real cursor. Three tests with cursor checks added.
+- **Avoid next time:** a list-edit test must check the cursor as well as the text.
+
+## E-033 — 2026-12-10 — Review round 7 fix — deleting a selection left pieces of a prefix in the note
+- **Symptom:** "1. ab / 2. cd", select "b" through the "2" of the next prefix, Delete: "1. a. cd" was saved. "1. a / 2. bc", select ". b", Delete: "2. 2c".
+- **Where:** `ui/write/ListText.kt` (`applyEdit`, `afterPrefixIfInside`).
+- **Cause:** `strip()` only removes a whole prefix, so a cut prefix stayed in the item as text.
+- **Fix:** an edge of a deletion or replace that sits inside a prefix is moved to the end of that prefix (the start keeps its prefix, the end removes it), then the edit is applied and redrawn. Three tests added.
+- **Avoid next time:** a selection can start or end anywhere in the drawn text, including inside a prefix.

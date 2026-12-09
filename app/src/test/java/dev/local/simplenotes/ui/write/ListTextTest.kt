@@ -234,4 +234,53 @@ class ListTextTest {
         assertEquals("1. \n2. a", edit.text)
         assertEquals(7, edit.cursor)
     }
+
+    // ---------- E-032: Enter at the end of a middle item puts the cursor in the new item ----------
+
+    @Test
+    fun enterAtTheEndOfAMiddleItemPutsTheCursorInTheNewItem() {
+        val edit = ListText.applyEdit("1. a\n2. b", "1. a\n\n2. b", cursor = 5, style = ListStyle.Numbers)
+        assertEquals("1. a\n2. \n3. b", edit.text)
+        assertEquals(8, edit.cursor) // right after "2. "
+    }
+
+    @Test
+    fun enterOnAnEmptyMiddleItemPutsTheCursorInTheNewItem() {
+        val edit = ListText.applyEdit("1. a\n2. \n3. c", "1. a\n2. \n\n3. c", cursor = 9, style = ListStyle.Numbers)
+        assertEquals("1. a\n2. \n3. \n4. c", edit.text)
+        assertEquals(12, edit.cursor) // right after "3. "
+    }
+
+    @Test
+    fun enterAtTheEndOfAMiddleBulletItemPutsTheCursorInTheNewItem() {
+        val edit = ListText.applyEdit("• a\n• b", "• a\n\n• b", cursor = 4, style = ListStyle.Bullets)
+        assertEquals("• a\n• \n• b", edit.text)
+        assertEquals(6, edit.cursor)
+    }
+
+    // ---------- E-033: a selection edge inside a prefix leaves no prefix pieces ----------
+
+    @Test
+    fun selectionEndingInsideTheNextPrefixJoinsTheItemsCleanly() {
+        // "1. ab / 2. cd": select "b\n2" and delete.
+        val edit = ListText.applyEdit("1. ab\n2. cd", "1. a. cd", cursor = 4, style = ListStyle.Numbers)
+        assertEquals("1. acd", edit.text)
+        assertEquals(4, edit.cursor)
+    }
+
+    @Test
+    fun selectionStartingInsideAPrefixKeepsThatPrefix() {
+        // "1. a / 2. bc": select ". b" and delete.
+        val edit = ListText.applyEdit("1. a\n2. bc", "1. a\n2c", cursor = 6, style = ListStyle.Numbers)
+        assertEquals("1. a\n2. c", edit.text)
+        assertEquals(8, edit.cursor)
+    }
+
+    @Test
+    fun replacingASelectionThatEndsInsideAPrefix() {
+        // "1. ab / 2. cd": select "b\n2" and type "x".
+        val edit = ListText.applyEdit("1. ab\n2. cd", "1. ax. cd", cursor = 5, style = ListStyle.Numbers)
+        assertEquals("1. axcd", edit.text)
+        assertEquals(5, edit.cursor)
+    }
 }

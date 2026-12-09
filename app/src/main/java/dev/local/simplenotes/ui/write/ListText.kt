@@ -74,9 +74,14 @@ object ListText {
             return ListEdit(plain, plain.length, endList = true)
         }
 
+        // A newline inserted at column 0 of a later line is really the Enter typed at the END of
+        // the line above (the diff cannot tell the two apart). It is not "inside a prefix", so
+        // it goes to the typing path below, which uses the real cursor (E-032).
+        val enterAtEndOfLineAbove = inLine == 0 && lineIndex > 0 && inserted.startsWith("\n")
+
         // Text typed inside a prefix ("1" | ". a") is moved to just after the prefix (E-022).
         // This includes Enter: the newline goes after the prefix, so no prefix is split (E-025).
-        if (removed.isEmpty() && inserted.isNotEmpty() && inLine < prefixLen) {
+        if (removed.isEmpty() && inserted.isNotEmpty() && inLine < prefixLen && !enterAtEndOfLineAbove) {
             val at = start - inLine + prefixLen
             val moved = current.substring(0, at) + inserted + current.substring(at)
             val movedItems = moved.split("\n").map { strip(it, style) }
@@ -99,10 +104,36 @@ object ListText {
             }
         }
 
+        // A selection, a cut or a replace whose edge sits INSIDE a drawn prefix: widen that edge
+        // to the end of the prefix, so no piece of a prefix ("2", ". ") is left behind as note
+        // text (E-033). A start inside a prefix keeps that prefix; an end inside one removes it.
+        if (removed.isNotEmpty()) {
+            val oldEnd = start + removed.length
+            val from = afterPrefixIfInside(current, oldLines, start, style)
+            val to = maxOf(afterPrefixIfInside(current, oldLines, oldEnd, style), from)
+            if (from != start || to != oldEnd) {
+                val typed = current.substring(0, from) + inserted + current.substring(to)
+                val typedItems = typed.split("\n").map { strip(it, style) }
+                return ListEdit(render(typedItems, style), cursorInRendered(typedItems, typed, from + inserted.length, style))
+            }
+        }
+
         // Typing, a selection, a cut or a replace: take the typed text as it is, then redraw the
         // prefixes. Never rebuild from the old items here, or deleted text comes back (E-015).
         val items = next.split("\n").map { strip(it, style) }
         return ListEdit(render(items, style), cursorInRendered(items, next, cursor, style))
+    }
+
+    /**
+     * [offset] in [current], moved to just after its line's prefix when it falls strictly inside
+     * that prefix (after its first character, before its end). Any other offset is returned as is.
+     */
+    private fun afterPrefixIfInside(current: String, lines: List<String>, offset: Int, style: ListStyle): Int {
+        val lineStart = current.lastIndexOf('\n', offset - 1) + 1
+        val line = lines[current.take(offset).count { it == '\n' }.coerceIn(0, lines.size - 1)]
+        val col = offset - lineStart
+        val len = prefixLength(line, style)
+        return if (col in 1 until len) lineStart + len else offset
     }
 
     /** Where a cursor in the typed text belongs in the redrawn text. */

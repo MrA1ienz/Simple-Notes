@@ -6,6 +6,11 @@ Newest entry at the **top**. One entry per task. When a phase is finished, repla
 
 ## Log
 
+## 2026-12-10 — Review round 7 fixes
+- **Asked:** fix the two list-mode bugs of the seventh review and commit.
+- **Did:** Enter at the end of a middle item now puts the cursor in the new item (E-032); a selection that starts or ends inside a prefix leaves no prefix pieces behind (E-033). Committed the earlier uncommitted work (fixes D-I, rounds 3-6) first, as its own commit.
+- **Test:** `ListText` + `ListTextTest` compiled with kotlinc 2.2.10: 36/36 checks pass; 400,000 random edits (both styles) with no crash and no line without its prefix. **Run `./gradlew testDebugUnitTest assembleDebug`, then on the phone: "1. a / 2. b", Enter after "a", type "x" → "2. x".**
+
 ## 2026-12-10 — Review round 6 fixes
 - **Asked:** fix the three bugs of the sixth review.
 - **Did:** cleared note asks before delete, ON_STOP never deletes (E-029, replaces E-027); failed saves show "Could not save" instead of crashing (E-030); quick-note rename starts empty (E-031).
