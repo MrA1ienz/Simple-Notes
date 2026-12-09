@@ -113,10 +113,10 @@ Updated for the full build (N0–N5). Nothing here has been tested on the phone 
 - **Last changed:** Phase N1.1
 
 ### app/src/main/java/dev/local/simplenotes/MainActivity.kt
-- **Does:** single activity. Reads the theme from DataStore, hosts the NavHost: `write?noteId=`, `browse`, `read/{noteId}`, `settings`.
-- **Key parts:** `goToBrowse()` clears the back stack so B1 is always fresh on the next open.
-- **Watch out:** the write route must keep the `noteId` argument nullable, or a new note cannot open.
-- **Last changed:** Phase N5.3
+- **Does:** single activity. Reads the theme from DataStore, hosts the NavHost with graph route `root`: `write?noteId=`, `browse`, `read/{noteId}`, `settings`.
+- **Key parts:** `WRITE_ROUTE`, `BROWSE_ROUTE`, `ROOT_ROUTE`; `goToBrowse()` clears the whole back stack with `popUpTo(navController.graph.id) { inclusive = false }`.
+- **Watch out:** `startDestination` must be the **full** route `write?noteId={noteId}`, never `write`; the argument default fills `noteId = null`.
+- **Last changed:** Review fix 1
 
 ### app/src/main/java/dev/local/simplenotes/data/notes/Note.kt
 - **Does:** the note model: id (file name), title, body, createdAt, modifiedAt, named, isList, `isEmpty`.

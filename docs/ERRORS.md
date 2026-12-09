@@ -80,3 +80,10 @@ Never delete entries. Search this file before fixing a new error.
 - **Cause:** the pictures were never added to the kit that was handed over.
 - **Fix:** none possible here. Every screen was built from `docs/UI.md` plus the six Stitch HTML sheets in `refrence/`, which show the same layout. **Not a crash; the owner may still add the pictures.**
 - **Avoid next time:** check `docs/ui/` before the first screen task.
+
+## E-008 — 2026-12-09 — Review fix 1 — start destination did not resolve
+- **Symptom:** possible crash at start or when the grid button is tapped: `IllegalStateException` from `findStartDestination()` (`No start destination defined via startDestinationRoute`).
+- **Where:** `MainActivity.kt`: `NavHost(startDestination = "write")` and `goToBrowse()`.
+- **Cause:** the write screen is registered as `write?noteId={noteId}`, so a destination named `write` does not exist. `graph.findStartDestination()` throws when it cannot find the start node.
+- **Fix:** `startDestination = WRITE_ROUTE` (`"write?noteId={noteId}"`; the optional argument falls back to `null`). The graph got its own route `root` so it has a real id, and `goToBrowse()` now does `popUpTo(navController.graph.id) { inclusive = false }`. All routes are constants; `onEdit` still pops to `browse`.
+- **Avoid next time:** a route with an optional argument is a different string from its own name. Use the full pattern, also in `startDestination`.

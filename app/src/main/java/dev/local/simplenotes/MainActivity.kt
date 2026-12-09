@@ -14,7 +14,6 @@ import androidx.navigation.NavType
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.compose.rememberNavController
-import androidx.navigation.NavGraph.Companion.findStartDestination
 import androidx.navigation.navArgument
 import dev.local.simplenotes.data.settings.AppSettings
 import dev.local.simplenotes.ui.browse.BrowseScreen
@@ -23,6 +22,15 @@ import dev.local.simplenotes.ui.settings.SettingsScreen
 import dev.local.simplenotes.ui.theme.LocalAppColors
 import dev.local.simplenotes.ui.theme.SimpleNotesTheme
 import dev.local.simplenotes.ui.write.WriteScreen
+
+/** B1. The `noteId` argument is optional, so this is also the route of a new note. */
+private const val WRITE_ROUTE = "write?noteId={noteId}"
+
+/** B2. */
+private const val BROWSE_ROUTE = "browse"
+
+/** Route of the whole graph. It gives the graph a real id for `popUpTo`. */
+private const val ROOT_ROUTE = "root"
 
 class MainActivity : ComponentActivity() {
 
@@ -36,22 +44,24 @@ class MainActivity : ComponentActivity() {
                 val navController = rememberNavController()
                 val colors = LocalAppColors.current
 
+                // Clears the whole back stack. `graph.id` cannot fail to resolve (E-009).
                 fun goToBrowse() {
-                    navController.navigate("browse") {
-                        popUpTo(navController.graph.findStartDestination().id) { inclusive = true }
+                    navController.navigate(BROWSE_ROUTE) {
+                        popUpTo(navController.graph.id) { inclusive = false }
                         launchSingleTop = true
                     }
                 }
 
                 NavHost(
                     navController = navController,
-                    startDestination = "write",
+                    startDestination = WRITE_ROUTE,
+                    route = ROOT_ROUTE,
                     modifier = Modifier
                         .fillMaxSize()
                         .background(colors.background),
                 ) {
                     composable(
-                        route = "write?noteId={noteId}",
+                        route = WRITE_ROUTE,
                         arguments = listOf(
                             navArgument("noteId") {
                                 type = NavType.StringType
@@ -66,7 +76,7 @@ class MainActivity : ComponentActivity() {
                         )
                     }
 
-                    composable("browse") {
+                    composable(BROWSE_ROUTE) {
                         BrowseScreen(
                             onOpenNote = { id -> navController.navigate("read/$id") },
                             onOpenSettings = { navController.navigate("settings") },
@@ -82,7 +92,7 @@ class MainActivity : ComponentActivity() {
                             onBack = { navController.popBackStack() },
                             onEdit = { id ->
                                 navController.navigate("write?noteId=$id") {
-                                    popUpTo("browse")
+                                    popUpTo(BROWSE_ROUTE)
                                     launchSingleTop = true
                                 }
                             },
