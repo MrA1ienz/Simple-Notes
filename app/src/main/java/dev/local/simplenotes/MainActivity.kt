@@ -7,6 +7,13 @@ import androidx.activity.ComponentActivity
 import androidx.activity.SystemBarStyle
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
+import androidx.compose.animation.EnterTransition
+import androidx.compose.animation.ExitTransition
+import androidx.compose.animation.core.tween
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
+import androidx.compose.animation.slideInHorizontally
+import androidx.compose.animation.slideOutHorizontally
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.runtime.DisposableEffect
@@ -14,6 +21,7 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.unit.IntOffset
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.navigation.NavType
 import androidx.navigation.compose.NavHost
@@ -26,6 +34,8 @@ import dev.local.simplenotes.ui.browse.BrowseScreen
 import dev.local.simplenotes.ui.read.ReadScreen
 import dev.local.simplenotes.ui.settings.SettingsScreen
 import dev.local.simplenotes.ui.theme.LocalAppColors
+import dev.local.simplenotes.ui.theme.LocalReduceMotion
+import dev.local.simplenotes.ui.theme.Motion
 import dev.local.simplenotes.ui.theme.SimpleNotesTheme
 import dev.local.simplenotes.ui.write.WriteScreen
 
@@ -125,10 +135,28 @@ class MainActivity : ComponentActivity() {
                     }
                 }
 
+                // Screen changes: a short slide (1/8 of the screen) + fade, shared tokens; none when
+                // Android's "Remove animations" is on.
+                val reduce = LocalReduceMotion.current
+                val fade = tween<Float>(Motion.DurationMs, easing = Motion.Easing)
+                val slide = tween<IntOffset>(Motion.DurationMs, easing = Motion.Easing)
+                val enterForward = if (reduce) EnterTransition.None
+                    else slideInHorizontally(slide) { it / Motion.SlideFraction } + fadeIn(fade)
+                val exitForward = if (reduce) ExitTransition.None
+                    else slideOutHorizontally(slide) { -it / Motion.SlideFraction } + fadeOut(fade)
+                val enterBack = if (reduce) EnterTransition.None
+                    else slideInHorizontally(slide) { -it / Motion.SlideFraction } + fadeIn(fade)
+                val exitBack = if (reduce) ExitTransition.None
+                    else slideOutHorizontally(slide) { it / Motion.SlideFraction } + fadeOut(fade)
+
                 NavHost(
                     navController = navController,
                     startDestination = WRITE_ROUTE,
                     route = ROOT_ROUTE,
+                    enterTransition = { enterForward },
+                    exitTransition = { exitForward },
+                    popEnterTransition = { enterBack },
+                    popExitTransition = { exitBack },
                     modifier = Modifier
                         .fillMaxSize()
                         .background(colors.background),
