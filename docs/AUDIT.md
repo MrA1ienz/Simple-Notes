@@ -6,6 +6,11 @@ Newest entry at the **top**. One entry per task. When a phase is finished, repla
 
 ## Log
 
+## 2026-12-10 — B2 "+" button (owner request)
+- **Asked:** a plus button at the bottom of B2 (saved notes).
+- **Did:** BrowseScreen: round 64 dp filled "+" button, bottom centre (ic_add.xml), opens a NEW blank B1 via MainActivity.startFreshNote() (same path as a fresh app open, back stack cleared). Grid got 112 dp bottom padding so the button never hides the last cards. New parameter BrowseScreen(onNewNote).
+- **Test:** B2 → tap + → blank note; write, Back → note saved and listed; + visible with an empty list too.
+
 ## 2026-12-10 — Review round 7 fixes
 - **Asked:** fix the two list-mode bugs of the seventh review and commit.
 - **Did:** Enter at the end of a middle item now puts the cursor in the new item (E-032); a selection that starts or ends inside a prefix leaves no prefix pieces behind (E-033). Committed the earlier uncommitted work (fixes D-I, rounds 3-6) first, as its own commit.

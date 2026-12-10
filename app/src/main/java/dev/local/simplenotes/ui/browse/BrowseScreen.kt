@@ -5,6 +5,7 @@ import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -15,13 +16,17 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.navigationBarsPadding
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.lazy.grid.GridCells
 import androidx.compose.foundation.lazy.grid.GridItemSpan
 import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
 import androidx.compose.foundation.lazy.grid.items
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -33,6 +38,8 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.semantics.Role
 import androidx.lifecycle.compose.LocalLifecycleOwner
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
@@ -55,6 +62,7 @@ import dev.local.simplenotes.ui.write.ListText
 fun BrowseScreen(
     onOpenNote: (String) -> Unit,
     onOpenSettings: () -> Unit,
+    onNewNote: () -> Unit,
 ) {
     val vm = viewModel<BrowseViewModel>(initializer = { BrowseViewModel(AppGraph.notes) })
     val notes by vm.notes.collectAsStateWithLifecycle()
@@ -79,59 +87,72 @@ fun BrowseScreen(
 
     val groups = remember(notes, named) { vm.groups(notes, named) }
 
-    Column(
-        modifier = Modifier
-            .fillMaxSize()
-            .statusBarsPadding()
-            .navigationBarsPadding()
-            .padding(horizontal = 24.dp)
-    ) {
-        Spacer(Modifier.height(24.dp))
-        Row(
-            modifier = Modifier.fillMaxWidth(),
-            verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.SpaceBetween,
+    Box(Modifier.fillMaxSize()) {
+        Column(
+            modifier = Modifier
+                .fillMaxSize()
+                .statusBarsPadding()
+                .navigationBarsPadding()
+                .padding(horizontal = 24.dp)
         ) {
-            SegmentedPills(
-                options = listOf("Named", "Quick"),
-                selectedIndex = if (named) 0 else 1,
-                onSelect = { vm.setShowNamed(it == 0) },
-            )
-            TopIconButton(R.drawable.ic_settings, "Settings", onClick = onOpenSettings)
-        }
-
-        Spacer(Modifier.height(16.dp))
-
-        if (groups.isEmpty()) {
-            Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
-                Text(
-                    text = if (named) "No named notes yet" else "No quick notes yet",
-                    style = MaterialTheme.typography.bodyLarge,
-                    color = colors.secondary,
-                )
-            }
-        } else {
-            LazyVerticalGrid(
-                columns = GridCells.Fixed(2),
-                modifier = Modifier.fillMaxSize(),
-                horizontalArrangement = Arrangement.spacedBy(8.dp),
-                verticalArrangement = Arrangement.spacedBy(8.dp),
+            Spacer(Modifier.height(24.dp))
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.SpaceBetween,
             ) {
-                groups.forEach { group ->
-                    item(key = "head-${group.label}", span = { GridItemSpan(maxLineSpan) }) {
-                        SectionLabel(group.label, Modifier.padding(top = 8.dp))
-                    }
-                    items(group.notes, key = { it.id }) { note ->
-                        NoteCard(
-                            note = note,
-                            style = settings.listStyle,
-                            onClick = { onOpenNote(note.id) },
-                            onLongClick = { actionNote = note },
-                        )
+                SegmentedPills(
+                    options = listOf("Named", "Quick"),
+                    selectedIndex = if (named) 0 else 1,
+                    onSelect = { vm.setShowNamed(it == 0) },
+                )
+                TopIconButton(R.drawable.ic_settings, "Settings", onClick = onOpenSettings)
+            }
+
+            Spacer(Modifier.height(16.dp))
+
+            if (groups.isEmpty()) {
+                Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
+                    Text(
+                        text = if (named) "No named notes yet" else "No quick notes yet",
+                        style = MaterialTheme.typography.bodyLarge,
+                        color = colors.secondary,
+                    )
+                }
+            } else {
+                LazyVerticalGrid(
+                    columns = GridCells.Fixed(2),
+                    modifier = Modifier.fillMaxSize(),
+                    // room at the bottom so the + button never covers the last cards
+                    contentPadding = PaddingValues(bottom = 112.dp),
+                    horizontalArrangement = Arrangement.spacedBy(8.dp),
+                    verticalArrangement = Arrangement.spacedBy(8.dp),
+                ) {
+                    groups.forEach { group ->
+                        item(key = "head-${group.label}", span = { GridItemSpan(maxLineSpan) }) {
+                            SectionLabel(group.label, Modifier.padding(top = 8.dp))
+                        }
+                        items(group.notes, key = { it.id }) { note ->
+                            NoteCard(
+                                note = note,
+                                style = settings.listStyle,
+                                onClick = { onOpenNote(note.id) },
+                                onLongClick = { actionNote = note },
+                            )
+                        }
                     }
                 }
             }
         }
+
+        // "+" button, bottom centre: opens a new blank note (B1), like opening the app
+        NewNoteButton(
+            onClick = onNewNote,
+            modifier = Modifier
+                .align(Alignment.BottomCenter)
+                .navigationBarsPadding()
+                .padding(bottom = 32.dp),
+        )
     }
 
     actionNote?.let { note ->
@@ -215,6 +236,27 @@ private fun NoteCard(
             color = colors.secondary,
             maxLines = 3,
             overflow = TextOverflow.Ellipsis,
+        )
+    }
+}
+
+@Composable
+private fun NewNoteButton(onClick: () -> Unit, modifier: Modifier = Modifier) {
+    val colors = LocalAppColors.current
+    Box(
+        modifier = modifier
+            .size(64.dp)
+            .clip(CircleShape)
+            .background(colors.buttonFill)
+            .border(BorderStroke(1.dp, colors.hairline), CircleShape)
+            .clickable(role = Role.Button, onClickLabel = "New note", onClick = onClick),
+        contentAlignment = Alignment.Center,
+    ) {
+        Icon(
+            painter = painterResource(R.drawable.ic_add),
+            contentDescription = "New note",
+            tint = colors.onButton,
+            modifier = Modifier.size(28.dp),
         )
     }
 }

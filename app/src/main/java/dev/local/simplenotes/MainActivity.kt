@@ -156,6 +156,8 @@ class MainActivity : ComponentActivity() {
                         BrowseScreen(
                             onOpenNote = { id -> navController.navigate("read/$id") },
                             onOpenSettings = { navController.navigate("settings") },
+                            // same path as a fresh app open: blank B1, back stack cleared
+                            onNewNote = { startFreshNote() },
                         )
                     }
 
