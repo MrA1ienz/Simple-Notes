@@ -1,17 +1,32 @@
 // Compose theme: Inter font, monochrome colours, smallest M3 surface mapping.
 package dev.local.simplenotes.ui.theme
 
+import android.database.ContentObserver
+import android.os.Handler
+import android.os.Looper
+import android.provider.Settings
+import androidx.compose.animation.core.CubicBezierEasing
+import androidx.compose.animation.core.FiniteAnimationSpec
+import androidx.compose.animation.core.snap
+import androidx.compose.animation.core.tween
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Typography
 import androidx.compose.material3.darkColorScheme
 import androidx.compose.material3.lightColorScheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.DisposableEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.runtime.staticCompositionLocalOf
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.Font
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import dev.local.simplenotes.R
 import dev.local.simplenotes.data.settings.ThemeMode
@@ -60,6 +75,48 @@ val SimpleNotesTypography = Typography(
 
 val LocalAppColors = staticCompositionLocalOf { AmoledColors }
 
+/**
+ * Motion tokens (docs/UI.md section 6): ONE duration, ONE easing, ONE press scale for the whole app.
+ * Every animation takes its numbers from here; nothing else hard-codes a duration.
+ */
+object Motion {
+    const val DurationMs = 200
+    val Easing = CubicBezierEasing(0.2f, 0f, 0f, 1f)
+    const val PressScale = 0.97f
+    /** Dialogs rise this far while fading in (and sink this far while fading out). */
+    val Rise = 8.dp
+    /** Screen slides travel only a short distance (1/N of the screen) while fading. */
+    const val SlideFraction = 8
+}
+
+/** True when Android's "Remove animations" (animator scale 0) is on: then nothing moves. */
+val LocalReduceMotion = staticCompositionLocalOf { false }
+
+/** The shared tween, or an instant jump when animations are removed. */
+@Composable
+fun <T> motionSpec(): FiniteAnimationSpec<T> =
+    if (LocalReduceMotion.current) snap() else tween(Motion.DurationMs, easing = Motion.Easing)
+
+@Composable
+private fun rememberReduceMotion(): Boolean {
+    val context = LocalContext.current
+    fun read() = Settings.Global.getFloat(
+        context.contentResolver, Settings.Global.ANIMATOR_DURATION_SCALE, 1f,
+    ) == 0f
+    var reduce by remember { mutableStateOf(read()) }
+    DisposableEffect(context) {
+        val observer = object : ContentObserver(Handler(Looper.getMainLooper())) {
+            override fun onChange(selfChange: Boolean) { reduce = read() }
+        }
+        context.contentResolver.registerContentObserver(
+            Settings.Global.getUriFor(Settings.Global.ANIMATOR_DURATION_SCALE), false, observer,
+        )
+        reduce = read()
+        onDispose { context.contentResolver.unregisterContentObserver(observer) }
+    }
+    return reduce
+}
+
 @Composable
 fun SimpleNotesTheme(themeMode: ThemeMode, content: @Composable () -> Unit) {
     val colors = when (themeMode) {
@@ -92,7 +149,8 @@ fun SimpleNotesTheme(themeMode: ThemeMode, content: @Composable () -> Unit) {
             outline = colors.hairline,
         )
     }
-    CompositionLocalProvider(LocalAppColors provides colors) {
+    val reduceMotion = rememberReduceMotion()
+    CompositionLocalProvider(LocalAppColors provides colors, LocalReduceMotion provides reduceMotion) {
         MaterialTheme(
             colorScheme = scheme,
             typography = SimpleNotesTypography,
