@@ -17,7 +17,7 @@ import androidx.compose.foundation.text.BasicTextField
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.TextButton
+import dev.local.simplenotes.ui.theme.DialogAction
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
@@ -124,7 +124,7 @@ fun WriteScreen(noteId: String?, onOpenBrowse: () -> Unit, onLeave: () -> Unit) 
                 )
             },
             confirmButton = {
-                TextButton(onClick = {
+                DialogAction(onClick = {
                     askDelete = null
                     leaving = true
                     scope.launch {
@@ -137,7 +137,7 @@ fun WriteScreen(noteId: String?, onOpenBrowse: () -> Unit, onLeave: () -> Unit) 
                 }) { Text("Delete", color = colors.text, fontWeight = FontWeight.SemiBold) }
             },
             dismissButton = {
-                TextButton(onClick = {
+                DialogAction(onClick = {
                     // Keep: the old file stays as it was; nothing is written.
                     askDelete = null
                     leaving = true
@@ -161,7 +161,7 @@ fun WriteScreen(noteId: String?, onOpenBrowse: () -> Unit, onLeave: () -> Unit) 
                 )
             },
             confirmButton = {
-                TextButton(onClick = { saveFailed = false }) { Text("OK", color = colors.text) }
+                DialogAction(onClick = { saveFailed = false }) { Text("OK", color = colors.text) }
             },
         )
     }

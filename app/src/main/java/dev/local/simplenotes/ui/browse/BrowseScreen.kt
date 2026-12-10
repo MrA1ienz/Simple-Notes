@@ -54,6 +54,7 @@ import dev.local.simplenotes.data.settings.AppSettings
 import dev.local.simplenotes.data.settings.ListStyle
 import dev.local.simplenotes.ui.theme.AnimatedDialogHost
 import dev.local.simplenotes.ui.theme.LocalAppColors
+import dev.local.simplenotes.ui.theme.pressable
 import dev.local.simplenotes.ui.theme.SectionLabel
 import dev.local.simplenotes.ui.theme.SegmentedPills
 import dev.local.simplenotes.ui.theme.TopIconButton
@@ -210,17 +211,17 @@ private fun NoteCard(
     }
     Column(
         modifier = Modifier
-            .fillMaxWidth()
-            .height(140.dp)
-            .clip(RoundedCornerShape(16.dp))
-            .background(colors.panel)
-            .border(BorderStroke(1.dp, colors.hairline), RoundedCornerShape(16.dp))
-            .combinedClickable(
+            .pressable(
                 onClickLabel = "Open note",
                 onLongClickLabel = "Note actions",
                 onLongClick = onLongClick,
                 onClick = onClick,
             )
+            .fillMaxWidth()
+            .height(140.dp)
+            .clip(RoundedCornerShape(16.dp))
+            .background(colors.panel)
+            .border(BorderStroke(1.dp, colors.hairline), RoundedCornerShape(16.dp))
             .padding(16.dp),
         verticalArrangement = Arrangement.spacedBy(8.dp),
     ) {
@@ -246,11 +247,11 @@ private fun NewNoteButton(onClick: () -> Unit, modifier: Modifier = Modifier) {
     val colors = LocalAppColors.current
     Box(
         modifier = modifier
+            .pressable(role = Role.Button, onClickLabel = "New note", onClick = onClick)
             .size(64.dp)
             .clip(CircleShape)
             .background(colors.buttonFill)
-            .border(BorderStroke(1.dp, colors.hairline), CircleShape)
-            .clickable(role = Role.Button, onClickLabel = "New note", onClick = onClick),
+            .border(BorderStroke(1.dp, colors.hairline), CircleShape),
         contentAlignment = Alignment.Center,
     ) {
         Icon(

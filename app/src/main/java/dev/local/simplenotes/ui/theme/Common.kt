@@ -2,13 +2,19 @@
 package dev.local.simplenotes.ui.theme
 
 import androidx.annotation.DrawableRes
+import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.foundation.BorderStroke
+import androidx.compose.foundation.ExperimentalFoundationApi
+import androidx.compose.foundation.combinedClickable
+import androidx.compose.foundation.interaction.MutableInteractionSource
+import androidx.compose.foundation.interaction.collectIsPressedAsState
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
-import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.RowScope
+import androidx.compose.foundation.layout.defaultMinSize
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
@@ -18,10 +24,15 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.ProvideTextStyle
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.composed
+import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.painterResource
@@ -41,10 +52,10 @@ fun TopIconButton(
     val tint = if (active) colors.onButton else colors.text
     Box(
         modifier = modifier
+            .pressable(role = Role.Button, onClickLabel = label, onClick = onClick)
             .size(48.dp)
             .clip(CircleShape)
-            .then(if (active) Modifier.background(colors.buttonFill) else Modifier)
-            .clickable(role = Role.Button, onClickLabel = label, onClick = onClick),
+            .then(if (active) Modifier.background(colors.buttonFill) else Modifier),
         contentAlignment = Alignment.Center,
     ) {
         Icon(
@@ -71,9 +82,9 @@ fun FilledButton(text: String, onClick: () -> Unit, modifier: Modifier = Modifie
     val colors = LocalAppColors.current
     Box(
         modifier = modifier
+            .pressable(role = Role.Button, onClick = onClick)
             .clip(RoundedCornerShape(14.dp))
             .background(colors.buttonFill)
-            .clickable(role = Role.Button, onClick = onClick)
             .padding(horizontal = 24.dp, vertical = 12.dp),
         contentAlignment = Alignment.Center,
     ) {
@@ -96,9 +107,9 @@ fun OutlineButton(
     val colors = LocalAppColors.current
     Row(
         modifier = modifier
+            .pressable(role = Role.Button, onClick = onClick)
             .clip(RoundedCornerShape(14.dp))
             .border(BorderStroke(1.dp, colors.hairline), RoundedCornerShape(14.dp))
-            .clickable(role = Role.Button, onClick = onClick)
             .padding(horizontal = 24.dp, vertical = 14.dp),
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(8.dp),
@@ -136,9 +147,9 @@ fun SegmentedPills(
             val selected = index == selectedIndex
             Box(
                 modifier = Modifier
+                    .pressable(role = Role.Tab) { onSelect(index) }
                     .clip(RoundedCornerShape(50))
                     .background(if (selected) colors.buttonFill else Color.Transparent)
-                    .clickable(role = Role.Tab) { onSelect(index) }
                     .padding(horizontal = 14.dp, vertical = 6.dp),
                 contentAlignment = Alignment.Center,
             ) {
@@ -190,4 +201,53 @@ fun ThinRule(width: Int = 24) {
             .height(1.dp)
             .background(colors.hairline)
     )
+}
+
+/**
+ * THE press effect for the whole app (docs/UI.md section 6): a tap target shrinks to 97% while the
+ * finger is down and returns on release. No ripple anywhere. Put it FIRST in the modifier chain so
+ * the clip, background and border scale together with the content. [onLongClick] (optional) makes it
+ * a tap + long-press target. With "Remove animations" on, the element only dims while pressed.
+ */
+@OptIn(ExperimentalFoundationApi::class)
+fun Modifier.pressable(
+    role: Role? = null,
+    onClickLabel: String? = null,
+    onLongClickLabel: String? = null,
+    onLongClick: (() -> Unit)? = null,
+    onClick: () -> Unit,
+): Modifier = composed {
+    val source = remember { MutableInteractionSource() }
+    val pressed by source.collectIsPressedAsState()
+    val reduce = LocalReduceMotion.current
+    val scale by animateFloatAsState(if (pressed && !reduce) Motion.PressScale else 1f, motionSpec(), label = "pressScale")
+    val dim = if (pressed && reduce) 0.7f else 1f
+    graphicsLayer { scaleX = scale; scaleY = scale; alpha = dim }
+        .combinedClickable(
+            interactionSource = source,
+            indication = null,
+            role = role,
+            onClickLabel = onClickLabel,
+            onLongClickLabel = onLongClickLabel,
+            onLongClick = onLongClick,
+            onClick = onClick,
+        )
+}
+
+/**
+ * Text button for dialogs. Same size and text style as Material's TextButton (48 dp touch height),
+ * but with the app's press effect instead of a ripple.
+ */
+@Composable
+fun DialogAction(onClick: () -> Unit, content: @Composable RowScope.() -> Unit) {
+    Row(
+        modifier = Modifier
+            .pressable(role = Role.Button, onClick = onClick)
+            .defaultMinSize(minWidth = 48.dp, minHeight = 48.dp)
+            .padding(horizontal = 12.dp),
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.Center,
+    ) {
+        ProvideTextStyle(MaterialTheme.typography.labelLarge) { content() }
+    }
 }

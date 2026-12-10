@@ -2,7 +2,6 @@
 package dev.local.simplenotes.ui.browse
 
 import androidx.compose.foundation.background
-import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -12,7 +11,7 @@ import androidx.compose.foundation.text.BasicTextField
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
+import dev.local.simplenotes.ui.theme.DialogAction
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -26,6 +25,7 @@ import androidx.compose.ui.unit.dp
 import dev.local.simplenotes.ui.theme.DialogWindowMotion
 import dev.local.simplenotes.ui.theme.LocalAppColors
 import dev.local.simplenotes.ui.theme.PanelBox
+import dev.local.simplenotes.ui.theme.pressable
 
 @Composable
 internal fun ActionPanel(onRename: () -> Unit, onDelete: () -> Unit, onDismiss: () -> Unit) {
@@ -44,18 +44,18 @@ internal fun ActionPanel(onRename: () -> Unit, onDelete: () -> Unit, onDismiss: 
             Column {
                 Box(
                     Modifier
+                        .pressable(onClick = onRename)
                         .fillMaxWidth()
                         .clip(RoundedCornerShape(14.dp))
-                        .clickable(onClick = onRename)
                         .padding(vertical = 14.dp)
                 ) {
                     Text("Rename", style = MaterialTheme.typography.bodyLarge, color = colors.text)
                 }
                 Box(
                     Modifier
+                        .pressable(onClick = onDelete)
                         .fillMaxWidth()
                         .clip(RoundedCornerShape(14.dp))
-                        .clickable(onClick = onDelete)
                         .padding(vertical = 14.dp)
                 ) {
                     Text(
@@ -68,7 +68,7 @@ internal fun ActionPanel(onRename: () -> Unit, onDelete: () -> Unit, onDismiss: 
             }
         },
         confirmButton = {
-            TextButton(onClick = onDismiss) {
+            DialogAction(onClick = onDismiss) {
                 Text("Cancel", color = colors.secondary)
             }
         },
@@ -114,12 +114,12 @@ internal fun RenameDialog(
             }
         },
         confirmButton = {
-            TextButton(onClick = { onConfirm(text) }) {
+            DialogAction(onClick = { onConfirm(text) }) {
                 Text("Save", color = colors.text)
             }
         },
         dismissButton = {
-            TextButton(onClick = onDismiss) {
+            DialogAction(onClick = onDismiss) {
                 Text("Cancel", color = colors.secondary)
             }
         },
@@ -145,12 +145,12 @@ internal fun ConfirmDeleteDialog(title: String, onConfirm: () -> Unit, onDismiss
             )
         },
         confirmButton = {
-            TextButton(onClick = onConfirm) {
+            DialogAction(onClick = onConfirm) {
                 Text("Delete", color = colors.text, fontWeight = FontWeight.SemiBold)
             }
         },
         dismissButton = {
-            TextButton(onClick = onDismiss) {
+            DialogAction(onClick = onDismiss) {
                 Text("Cancel", color = colors.secondary)
             }
         },
