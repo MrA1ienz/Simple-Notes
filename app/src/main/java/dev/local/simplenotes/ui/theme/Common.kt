@@ -85,6 +85,7 @@ fun FilledButton(text: String, onClick: () -> Unit, modifier: Modifier = Modifie
             .pressable(role = Role.Button, onClick = onClick)
             .clip(RoundedCornerShape(14.dp))
             .background(colors.buttonFill)
+            .defaultMinSize(minHeight = 48.dp)
             .padding(horizontal = 24.dp, vertical = 12.dp),
         contentAlignment = Alignment.Center,
     ) {
