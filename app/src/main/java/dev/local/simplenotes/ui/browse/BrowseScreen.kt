@@ -52,6 +52,7 @@ import dev.local.simplenotes.R
 import dev.local.simplenotes.data.notes.Note
 import dev.local.simplenotes.data.settings.AppSettings
 import dev.local.simplenotes.data.settings.ListStyle
+import dev.local.simplenotes.ui.theme.AnimatedDialogHost
 import dev.local.simplenotes.ui.theme.LocalAppColors
 import dev.local.simplenotes.ui.theme.SectionLabel
 import dev.local.simplenotes.ui.theme.SegmentedPills
@@ -155,7 +156,7 @@ fun BrowseScreen(
         )
     }
 
-    actionNote?.let { note ->
+    AnimatedDialogHost(actionNote) { note ->
         ActionPanel(
             onRename = {
                 actionNote = null
@@ -169,7 +170,7 @@ fun BrowseScreen(
         )
     }
 
-    renameNote?.let { note ->
+    AnimatedDialogHost(renameNote) { note ->
         // A quick note's date title is generated, so it is only a placeholder, never the start
         // text: saving an untouched field must not turn the note into a named one (E-031).
         RenameDialog(
@@ -183,7 +184,7 @@ fun BrowseScreen(
         )
     }
 
-    deleteNote?.let { note ->
+    AnimatedDialogHost(deleteNote) { note ->
         ConfirmDeleteDialog(
             title = note.title,
             onConfirm = {

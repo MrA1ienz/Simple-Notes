@@ -48,6 +48,8 @@ import dev.local.simplenotes.R
 import dev.local.simplenotes.data.settings.AppSettings
 import dev.local.simplenotes.ui.theme.FilledButton
 import dev.local.simplenotes.ui.theme.HairlineDivider
+import dev.local.simplenotes.ui.theme.AnimatedDialogHost
+import dev.local.simplenotes.ui.theme.DialogWindowMotion
 import dev.local.simplenotes.ui.theme.LocalAppColors
 import dev.local.simplenotes.ui.theme.TopIconButton
 import kotlinx.coroutines.Dispatchers
@@ -108,12 +110,13 @@ fun WriteScreen(noteId: String?, onOpenBrowse: () -> Unit, onLeave: () -> Unit) 
 
     BackHandler { leave(onLeave) }
 
-    askDelete?.let { then ->
+    AnimatedDialogHost(askDelete) { then ->
         AlertDialog(
             onDismissRequest = { askDelete = null },
             containerColor = colors.raised,
             title = { Text("Delete note?", style = MaterialTheme.typography.titleMedium, color = colors.text) },
             text = {
+                DialogWindowMotion()
                 Text(
                     "The note is empty. Delete it, or keep the saved version?",
                     style = MaterialTheme.typography.bodyMedium,
@@ -144,12 +147,13 @@ fun WriteScreen(noteId: String?, onOpenBrowse: () -> Unit, onLeave: () -> Unit) 
         )
     }
 
-    if (saveFailed) {
+    AnimatedDialogHost(if (saveFailed) true else null) {
         AlertDialog(
             onDismissRequest = { saveFailed = false },
             containerColor = colors.raised,
             title = { Text("Could not save", style = MaterialTheme.typography.titleMedium, color = colors.text) },
             text = {
+                DialogWindowMotion()
                 Text(
                     "The phone may be full. Your text is still here; free some space and try again.",
                     style = MaterialTheme.typography.bodyMedium,

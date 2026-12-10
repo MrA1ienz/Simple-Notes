@@ -23,6 +23,7 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
+import dev.local.simplenotes.ui.theme.DialogWindowMotion
 import dev.local.simplenotes.ui.theme.LocalAppColors
 import dev.local.simplenotes.ui.theme.PanelBox
 
@@ -39,6 +40,7 @@ internal fun ActionPanel(onRename: () -> Unit, onDelete: () -> Unit, onDismiss: 
             Text("NOTE", style = MaterialTheme.typography.labelSmall, color = colors.secondary)
         },
         text = {
+            DialogWindowMotion()
             Column {
                 Box(
                     Modifier
@@ -89,6 +91,7 @@ internal fun RenameDialog(
         shape = RoundedCornerShape(24.dp),
         title = { Text("Rename note", style = MaterialTheme.typography.titleMedium) },
         text = {
+            DialogWindowMotion()
             PanelBox(Modifier.fillMaxWidth()) {
                 BasicTextField(
                     value = text,
@@ -134,6 +137,7 @@ internal fun ConfirmDeleteDialog(title: String, onConfirm: () -> Unit, onDismiss
         shape = RoundedCornerShape(24.dp),
         title = { Text("Delete note?", style = MaterialTheme.typography.titleMedium, color = colors.text) },
         text = {
+            DialogWindowMotion()
             Text(
                 "\"$title\" will be removed for good.",
                 style = MaterialTheme.typography.bodyMedium,
