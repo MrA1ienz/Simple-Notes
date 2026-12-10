@@ -48,7 +48,13 @@ Nothing should pull attention. Lots of empty space. Flat, with no gradients, no 
 - **Lists in Notes:** numbers/bullets in secondary colour, text in main colour.
 
 ## 6. Motion
-Minimal: 150–200ms fades and slides only. No bounce, no confetti, no attention-grabbing animation.
+Minimal and quiet. No bounce, no confetti, no attention-grabbing animation. Numbers live ONCE in the theme file (`Motion` in `ui/theme/Theme.kt`); never hard-code a duration elsewhere.
+- **Duration:** 200 ms for everything. **Easing:** one curve, `CubicBezierEasing(0.2, 0, 0, 1)`.
+- **Screen changes (B1, B2, B4, Settings):** short slide (1/8 of the screen) + fade; going back slides the other way.
+- **Dialogs (action panel, rename, delete, B1 questions):** dim and panel fade in while the panel rises 8 dp; on dismiss the same in reverse. Touches are ignored while one is leaving.
+- **Press feedback:** buttons, icon buttons, note cards, the + button, pills and dialog actions shrink to 97% while pressed and return on release (`Modifier.pressable`). No ripples anywhere.
+- **Never animated:** the note text field and typing, anything that must react at once. No staggered or entrance animations on lists.
+- **"Remove animations" (Android, animator scale 0):** no motion at all. Screens and dialogs switch instantly; pressed items only dim briefly.
 
 ## 7. Saved Stitch screens (`docs/ui/`)
 Save each approved screen as a PNG with these names, so the AI can find them:

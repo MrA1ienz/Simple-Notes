@@ -113,6 +113,7 @@ Updated for the full build (N0–N5). Nothing here has been tested on the phone 
 - **Last changed:** Phase N1.1, fix E
 
 ### app/src/main/java/dev/local/simplenotes/MainActivity.kt
+- **UI polish:** NavHost has a short slide (1/8 screen) + fade for enter/exit/pop (shared tokens; none with "Remove animations").
 - **Does:** single activity. Reads the theme from DataStore, hosts the NavHost with graph route `root`: `write?noteId=`, `browse`, `read/{noteId}`, `settings`.
 - **Key parts:** `WRITE_ROUTE`, `BROWSE_ROUTE`, `ROOT_ROUTE`; `goToBrowse()` clears the whole back stack with `popUpTo(navController.graph.id) { inclusive = false }`; `onRestart()` bumps `restartSignal`, and a `LaunchedEffect` waits for the pending save and calls `startFreshNote()`; `freshAfterRestore` does the same when the Activity is rebuilt from saved state without a rotation; `NEW_NOTE_ROUTE` = `"write"`; the system-bar icon style follows the app theme.
 - **Watch out:** `startDestination` must be the **full** route `write?noteId={noteId}`, never `write`; the argument default fills `noteId = null`. `onRestart()` is the only place that starts a new note, because rotation does not call it (E-012). A blank note comes from a **new back stack entry**, never from a new ViewModel key (E-016). Open a new note with `NEW_NOTE_ROUTE`, never with the `{noteId}` pattern itself (E-024). A process kill or background destroy brings the old back stack back, so `onCreate` must start a blank note unless the stop was a rotation (E-018).
@@ -145,13 +146,18 @@ Updated for the full build (N0–N5). Nothing here has been tested on the phone 
 - **Last changed:** Phase N1.2
 
 ### app/src/main/java/dev/local/simplenotes/ui/theme/Theme.kt
-- **Does:** Inter type scale, `SimpleNotesTheme(themeMode)`, `LocalAppColors`.
+- **Does:** Inter type scale, `SimpleNotesTheme(themeMode)`, `LocalAppColors`. UI polish: also the motion tokens (`Motion`: 200 ms, one easing, press scale 0.97, 8 dp rise), `LocalReduceMotion` (true when Android's "Remove animations" is on; updates live) and `motionSpec()`.
 - **Watch out:** Material 3 colours are only a thin mapping; screens must read `LocalAppColors`.
 - **Last changed:** Phase N1.2
 
+### app/src/main/java/dev/local/simplenotes/ui/theme/DialogMotion.kt
+- **Does:** `AnimatedDialogHost(target) { item -> dialog }` keeps a dialog composed while it fades out; `DialogWindowMotion()` (call once in a dialog slot, draws nothing) fades the dialog window with a tiny rise and dim, replacing the system dialog animation, and blocks touches while leaving. Used for the B2 action/rename/delete dialogs and the two B1 dialogs.
+- **Watch out:** relies on `window.setWindowAnimations(-1)` of the dialog window; not seen on a device yet.
+- **Last changed:** UI polish
+
 ### app/src/main/java/dev/local/simplenotes/ui/theme/Common.kt
-- **Does:** shared pieces: `TopIconButton`, `HairlineDivider`, `FilledButton`, `OutlineButton`, `SegmentedPills`, `SectionLabel`, `PanelBox`.
-- **Last changed:** Phase N1.2
+- **Does:** shared pieces: `TopIconButton`, `HairlineDivider`, `FilledButton`, `OutlineButton`, `SegmentedPills`, `SectionLabel`, `PanelBox`. UI polish: `Modifier.pressable(...)` (the one press effect: scale 0.97, no ripple, optional long-press; put FIRST in the modifier chain) and `DialogAction` (text button for dialogs, replaces TextButton so there is no ripple); FilledButton is at least 48 dp high.
+- **Last changed:** UI polish
 
 ### app/src/main/java/dev/local/simplenotes/ui/write/ListText.kt
 - **Does:** list rules. `render` adds `1.` / `•`, `renderBody` draws a stored body, `strip` removes the one prefix of the current style, `parse` turns display text back into items, `prefixLength` measures a line's prefix, `applyEdit` reads one keystroke. Numbering restarts at 1 after every edit (trap T6).

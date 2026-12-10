@@ -6,6 +6,17 @@ Newest entry at the **top**. One entry per task. When a phase is finished, repla
 
 ## Log
 
+## 2026-12-10 — UI polish (owner request, tag `before-ui-polish`)
+- **Asked:** small polish only; the look stays. Shared motion tokens, screen transition, dialog fade/rise, one press effect, spacing fixes, nothing animated that must react at once, no motion when "Remove animations" is on.
+- **Audit (read from the code; no emulator was running, so no screenshots):**
+  - NavHost used the default fade; all dialogs used the system dialog animation (no rise).
+  - Press feedback was inconsistent: Material ripple on cards/buttons/dialog TextButtons, none designed.
+  - Touch target under 48 dp: FilledButton (44 dp high). Segmented pills are about 36 dp high; NOT changed because enlarging them would change the look (left as is on purpose).
+- **Did:** `Theme.kt` (Motion tokens, LocalReduceMotion, motionSpec), `MainActivity` (NavHost transitions), new `ui/theme/DialogMotion.kt`, `Common.kt` (`pressable`, `DialogAction`, FilledButton min height), `BrowseScreen` / `BrowseDialogs` / `WriteScreen` (dialogs and press effect). Commits: shared motion tokens, transitions, dialogs, press feedback, spacing fixes.
+- **Not touched:** colours, fonts, icons, layout, features, behaviour, the note text field, list editing, saving logic, navigation routes and back-stack rules.
+- **Verified:** `./gradlew assembleDebug` and `./gradlew test` pass. Not seen on a device (no emulator). Dialog motion uses `window.setWindowAnimations(-1)` and the window's alpha/dim; check on the phone that dialogs show one clean fade (no double animation).
+- **Undo:** `git reset --hard before-ui-polish`
+
 ## 2026-12-10 — B2 "+" button (owner request)
 - **Asked:** a plus button at the bottom of B2 (saved notes).
 - **Did:** BrowseScreen: round 64 dp filled "+" button, bottom centre (ic_add.xml), opens a NEW blank B1 via MainActivity.startFreshNote() (same path as a fresh app open, back stack cleared). Grid got 112 dp bottom padding so the button never hides the last cards. New parameter BrowseScreen(onNewNote).
