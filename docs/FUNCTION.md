@@ -146,12 +146,12 @@ Updated for the full build (N0–N5). Nothing here has been tested on the phone 
 - **Last changed:** Phase N1.2
 
 ### app/src/main/java/dev/local/simplenotes/ui/theme/Theme.kt
-- **Does:** Inter type scale, `SimpleNotesTheme(themeMode)`, `LocalAppColors`. UI polish: also the motion tokens (`Motion`: 200 ms, one easing, press scale 0.97, 8 dp rise), `LocalReduceMotion` (true when Android's "Remove animations" is on; updates live) and `motionSpec()`. `Inter` is now shared with `Style.kt`.
+- **Does:** Inter type scale, `SimpleNotesTheme(themeMode, style)`, `LocalAppColors`, `LocalStyle` (style tokens; corners and motion read from them). UI polish: also the motion tokens (`Motion`: 200 ms, one easing, press scale 0.97, 8 dp rise), `LocalReduceMotion` (true when Android's "Remove animations" is on; updates live) and `motionSpec()`. `Inter` is now shared with `Style.kt`.
 - **Watch out:** Material 3 colours are only a thin mapping; screens must read `LocalAppColors`.
 - **Last changed:** Style setting
 
 ### app/src/main/java/dev/local/simplenotes/ui/theme/Style.kt
-- **Does:** `StyleTokens` (font) and `Styles.of(style)` mapping each `Style` enum value to its tokens. "Old" is the only entry and keeps today's look; adding a look = one enum value (SettingsRepository) + one entry here.
+- **Does:** `StyleTokens` (font, noteText, spacing scale 4/8/12/16/24/32, card/button/popup corners, border width, panelFilled, listMode, buttonStyle, dividerStyle, motion on/off + duration/easing) and `Styles.of(style)`. "Classic" (was "Old") is the entry and keeps today's look; adding a look = one enum value (SettingsRepository) + one entry here. Exposed app-wide as `LocalStyle` (Theme.kt).
 - **Last changed:** Style setting
 
 ### app/src/main/java/dev/local/simplenotes/ui/theme/DialogMotion.kt

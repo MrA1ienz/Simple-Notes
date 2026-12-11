@@ -24,6 +24,7 @@ import dev.local.simplenotes.AppGraph
 import dev.local.simplenotes.R
 import dev.local.simplenotes.data.settings.AppSettings
 import dev.local.simplenotes.data.settings.ListStyle
+import dev.local.simplenotes.data.settings.Style
 import dev.local.simplenotes.data.settings.ThemeMode
 import dev.local.simplenotes.ui.theme.HairlineDivider
 import dev.local.simplenotes.ui.theme.LocalAppColors
@@ -96,10 +97,12 @@ fun SettingsScreen(onBack: () -> Unit) {
                         style = MaterialTheme.typography.bodyLarge,
                         color = colors.text,
                     )
-                    Text(
-                        text = settings.style.label,
-                        style = MaterialTheme.typography.bodyLarge,
-                        color = colors.secondary,
+                    SegmentedPills(
+                        options = Style.entries.map { it.label },
+                        selectedIndex = settings.style.ordinal,
+                        onSelect = { index ->
+                            scope.launch { AppGraph.settings.setStyle(Style.entries[index]) }
+                        },
                     )
                 }
             }

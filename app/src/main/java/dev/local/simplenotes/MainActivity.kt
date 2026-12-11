@@ -96,7 +96,7 @@ class MainActivity : ComponentActivity() {
                 onDispose { }
             }
 
-            SimpleNotesTheme(themeMode = settings.theme) {
+            SimpleNotesTheme(themeMode = settings.theme, style = settings.style) {
                 val navController = rememberNavController()
                 val colors = LocalAppColors.current
                 val restarts = restartSignal.intValue

@@ -6,6 +6,12 @@ Newest entry at the **top**. One entry per task. When a phase is finished, repla
 
 ## Log
 
+## 2026-12-11 — Styles Phase 1: registry + Classic (owner request, tag `before-styles`)
+- **Asked:** store the current look as "Classic" (renamed from "Old"); full style registry (corner radius, border width, panel filled/open, font, note text style, spacing scale, list mode, button style, divider style, motion on/off, duration/easing); Style row applies instantly from DataStore; Classic pixel-identical.
+- **Did:** `SettingsRepository.kt` — `Style.Old` renamed `Classic`; legacy stored value "Old" migrates to Classic in `from()`. `ui/theme/Style.kt` — full `StyleTokens` (font, noteText, spacing 4/8/12/16/24/32, card/button/popup corners, border width, panelFilled, listMode, buttonStyle, dividerStyle, motion on/off + duration/easing). `Theme.kt` — `LocalStyle`, `motionSpec()` reads token duration/easing, `SimpleNotesTheme(themeMode, style)`. `SettingsScreen.kt` — Style row is now a SegmentedPills picker (applies instantly). No visual change in Classic.
+- **Verified:** `./gradlew assembleDebug` and `./gradlew test` pass.
+- **Undo:** `git reset --hard before-styles`
+
 ## 2026-12-11 — Style setting (owner request, tag `before-fixes`)
 - **Asked:** Settings gets a "Style" row; the current look is named "Old", default and only option; small registry (enum + one theme-tokens object) so a new style can be added in one place without rewriting screens; no new looks.
 - **Did:** `Style` enum (Old) + `style` field / key / `setStyle` in `data/settings/SettingsRepository.kt`; new `ui/theme/Style.kt` with `StyleTokens` (font) and `Styles.of(...)`; `Theme.kt` `Inter` made shared; APPEARANCE panel in `SettingsScreen.kt` now has a read-only Style row showing "Old" (hairline divider between the rows). No visual change.

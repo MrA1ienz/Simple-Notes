@@ -29,6 +29,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import dev.local.simplenotes.R
+import dev.local.simplenotes.data.settings.Style
 import dev.local.simplenotes.data.settings.ThemeMode
 
 val Inter = FontFamily(
@@ -75,6 +76,9 @@ val SimpleNotesTypography = Typography(
 
 val LocalAppColors = staticCompositionLocalOf { AmoledColors }
 
+/** The current style's tokens (registry in Style.kt). */
+val LocalStyle = staticCompositionLocalOf { Styles.of(Style.Classic) }
+
 /**
  * Motion tokens (docs/UI.md section 6): ONE duration, ONE easing, ONE press scale for the whole app.
  * Every animation takes its numbers from here; nothing else hard-codes a duration.
@@ -94,8 +98,11 @@ val LocalReduceMotion = staticCompositionLocalOf { false }
 
 /** The shared tween, or an instant jump when animations are removed. */
 @Composable
-fun <T> motionSpec(): FiniteAnimationSpec<T> =
-    if (LocalReduceMotion.current) snap() else tween(Motion.DurationMs, easing = Motion.Easing)
+fun <T> motionSpec(): FiniteAnimationSpec<T> {
+    if (LocalReduceMotion.current) return snap()
+    val st = LocalStyle.current
+    return tween(st.durationMs, easing = st.easing)
+}
 
 @Composable
 private fun rememberReduceMotion(): Boolean {
@@ -118,7 +125,8 @@ private fun rememberReduceMotion(): Boolean {
 }
 
 @Composable
-fun SimpleNotesTheme(themeMode: ThemeMode, content: @Composable () -> Unit) {
+fun SimpleNotesTheme(themeMode: ThemeMode, style: Style = Style.Classic, content: @Composable () -> Unit) {
+    val tokens = Styles.of(style)
     val colors = when (themeMode) {
         ThemeMode.Amoled -> AmoledColors
         ThemeMode.Dark -> DarkColors
@@ -150,7 +158,11 @@ fun SimpleNotesTheme(themeMode: ThemeMode, content: @Composable () -> Unit) {
         )
     }
     val reduceMotion = rememberReduceMotion()
-    CompositionLocalProvider(LocalAppColors provides colors, LocalReduceMotion provides reduceMotion) {
+    CompositionLocalProvider(
+        LocalAppColors provides colors,
+        LocalReduceMotion provides reduceMotion,
+        LocalStyle provides tokens,
+    ) {
         MaterialTheme(
             colorScheme = scheme,
             typography = SimpleNotesTypography,

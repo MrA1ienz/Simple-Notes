@@ -20,19 +20,24 @@ enum class ListStyle { Numbers, Bullets;
     }
 }
 
-/** Named look preset. "Old" is today's look and the only option for now. */
+/** Named look preset. "Classic" is today's look and the default (was called "Old"). */
 enum class Style(val label: String) {
-    Old("Old");
+    Classic("Classic");
 
     companion object {
-        fun from(value: String?): Style = entries.firstOrNull { it.name == value } ?: Old
+        /** Unknown/missing = Classic. Legacy saved value "Old" migrates to Classic. */
+        fun from(value: String?): Style = when (value) {
+            null -> Classic
+            "Old" -> Classic
+            else -> entries.firstOrNull { it.name == value } ?: Classic
+        }
     }
 }
 
 data class AppSettings(
     val theme: ThemeMode = ThemeMode.Amoled,
     val listStyle: ListStyle = ListStyle.Numbers,
-    val style: Style = Style.Old,
+    val style: Style = Style.Classic,
 )
 
 private val Context.settingsDataStore by preferencesDataStore(name = "settings")
