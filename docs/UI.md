@@ -71,3 +71,25 @@ Settings → Style switches the look (saved, applies at once).
 
 **Style: Mono** — same layout, platform monospace (JetBrains Mono not bundled; no new files/deps), square corners, `#333333` 1dp lines, `[ named ]` selected tab, `[*]` gear, `-- Today --` headers, `title - preview` single lines, `[ + ]`, `<-` back, `[ list ]`, `[ save ]`, `[ back ] [ edit ] [ share ]`, `> Rename` first menu item.
 
+
+## Style: Supreme
+
+**The idea (one):** weight contrast. Every screen is read as heavy against light: headings and labels are Inter Medium (500) and larger, all running text is Inter Light (300). Nothing else is added: no fills, no borders, no cards.
+
+**Tokens**
+| Token | Value | Why |
+|---|---|---|
+| font | Inter (bundled Light/Regular/Medium) | no new files or dependencies |
+| note text | Light 300, 18sp, line height 1.5 | the light half of the contrast; 18sp keeps Light readable |
+| headlineMedium / titleLarge / titleMedium | Medium, 28 / 24 / 20sp (Classic 22 / 20 / 18) | the heavy half; size gap makes hierarchy without colour |
+| bodyLarge / bodyMedium | Light 300 | list lines, settings labels read as quiet text |
+| labels, buttons | Medium 500 (unchanged) | actions stay the heaviest thing on screen |
+| layout | open: no panels, no borders (same as Minimal tokens: panelFilled=false, TEXT list, LINE dividers) | same layouts and behaviour |
+| divider colour (AMOLED) | #2E2E2E hairline | a rule, not decoration; Dark/Light keep the theme hairline |
+| corners | 0 dp, square filled Save (48 dp tall) | a block of weight to match the heavy type |
+| colours | theme colours only (black/white/grey) | works in AMOLED/Dark/Light, contrast unchanged (text 16-19:1) |
+| motion | same tokens: 200 ms, one easing, none when system animations are off | |
+
+**Reasons:** Minimal already owns "typography only" (Inter Regular/Light digits + pill) and Mono owns "terminal". Supreme differs by *weight*, not by shape: the same layout reads differently because Light and Medium are far apart. Settings -> Style shows the five styles in two short rows (3 + 2) so labels never squeeze or wrap at font scale 1.3.
+
+**Not verified on screen:** no emulator or phone was available (E-STYLE-01); verified by build, tests and token review only.

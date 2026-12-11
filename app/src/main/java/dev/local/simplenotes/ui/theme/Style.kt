@@ -48,6 +48,8 @@ data class StyleTokens(
     val bracketed: Boolean = false,
     // The single primary action is a full pill (Minimal Save)
     val pillButtons: Boolean = false,
+    // Supreme: Light body text against Medium, larger headings
+    val weightContrast: Boolean = false,
 )
 
 enum class ListMode { CARDS, TEXT }
@@ -65,6 +67,7 @@ object Styles {
         motion: Boolean, refined: Boolean = false,
         lineColor: androidx.compose.ui.graphics.Color? = null,
         bracketed: Boolean = false, pillButtons: Boolean = false,
+        weightContrast: Boolean = false,
     ) = StyleTokens(
         font = font,
         noteText = TextStyle(fontFamily = font, fontWeight = noteWeight, fontSize = noteSize.sp, lineHeight = (noteSize * 1.5f).sp),
@@ -78,6 +81,7 @@ object Styles {
         motionEnabled = motion,
         refined = refined,
         lineColor = lineColor, bracketed = bracketed, pillButtons = pillButtons,
+        weightContrast = weightContrast,
         durationMs = if (motion) 200 else 0,
         easing = CubicBezierEasing(0.2f, 0f, 0f, 1f),
     )
@@ -127,6 +131,18 @@ object Styles {
             buttonStyle = ButtonStyle.PLAIN, divider = DividerStyle.LINE,
             motion = true, refined = true,
             lineColor = androidx.compose.ui.graphics.Color(0xFF333333), bracketed = true,
+        ),
+        // Supreme = weight contrast: Light 300 body (18sp) against Medium 500 larger headings,
+        // open layout, square filled Save, one hairline grey rule. See docs/UI.md "Style: Supreme".
+        Style.Supreme to tokens(
+            font = Inter,
+            noteWeight = FontWeight.Light, noteSize = 18,
+            card = 0.dp, button = 0.dp, popup = 0.dp,
+            border = 0.dp, filled = false,
+            listMode = ListMode.TEXT,
+            buttonStyle = ButtonStyle.FILLED, divider = DividerStyle.LINE,
+            motion = true, refined = true,
+            lineColor = androidx.compose.ui.graphics.Color(0xFF2E2E2E), weightContrast = true,
         ),
     )
 

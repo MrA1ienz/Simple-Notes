@@ -4,6 +4,9 @@ Newest entry at the **top**. One entry per task. When a phase is finished, repla
 
 ---
 
+## 2026-12-11 — Style Supreme (SN)
+- **Did:** 5th style `Supreme` (registry entry, enum value, `weightContrast` token, `supremeTypography`); Settings -> Style now two stacked pill rows (3+2) so 5 labels fit at font scale 1.3 (Classic's row layout therefore changed from one row to two). Build + tests green, no screen check. Undo: `git reset --hard before-supreme`.
+
 ## 2026-12-11 — Phase A (SN): review, NoteFormat fix + tests
 - Emulator still segfaults, no phone attached: no screen checks. Read NoteRepository/NoteFormat; fixed CRLF double space in `singleLine`; added `NoteFormatTest` (5 tests). Build + 41 tests green. Undo: `git reset --hard before-supreme`.
 

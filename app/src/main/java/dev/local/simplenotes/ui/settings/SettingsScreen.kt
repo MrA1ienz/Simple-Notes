@@ -102,37 +102,26 @@ fun SettingsScreen(onBack: () -> Unit) {
                     )
                 }
                 HairlineDivider(Modifier.padding(horizontal = 16.dp))
-                Row(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .padding(16.dp),
-                    verticalAlignment = Alignment.CenterVertically,
-                    horizontalArrangement = Arrangement.SpaceBetween,
-                ) {
+                Column(Modifier.fillMaxWidth().padding(16.dp)) {
                     Text(
                         text = "Style",
                         style = MaterialTheme.typography.bodyLarge,
                         color = colors.text,
                     )
-                if (LocalStyle.current.bracketed) {
-                    // Mono settings rows: dotted leader before the value.
-                    Box(
-                        Modifier.weight(1f).height(24.dp).padding(horizontal = 8.dp)
-                            .drawBehind {
-                                var x = 2.dp.toPx()
-                                while (x < size.width) {
-                                    drawCircle(colors.secondary, radius = 1.dp.toPx(), center = Offset(x, size.height / 2))
-                                    x += 8.dp.toPx()
-                                }
-                            },
-                    )
-                }
+                    // Two short rows so five labels never squeeze or wrap at large font sizes.
+                    val labels = Style.entries.map { it.label }
+                    val split = 3
+                    Spacer(Modifier.height(8.dp))
                     SegmentedPills(
-                        options = Style.entries.map { it.label },
+                        options = labels.take(split),
                         selectedIndex = settings.style.ordinal,
-                        onSelect = { index ->
-                            scope.launch { AppGraph.settings.setStyle(Style.entries[index]) }
-                        },
+                        onSelect = { index -> scope.launch { AppGraph.settings.setStyle(Style.entries[index]) } },
+                    )
+                    Spacer(Modifier.height(8.dp))
+                    SegmentedPills(
+                        options = labels.drop(split),
+                        selectedIndex = settings.style.ordinal - split,
+                        onSelect = { index -> scope.launch { AppGraph.settings.setStyle(Style.entries[index + split]) } },
                     )
                 }
             }

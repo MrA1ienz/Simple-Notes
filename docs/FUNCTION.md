@@ -224,3 +224,6 @@ Updated for the full build (N0–N5). Nothing here has been tested on the phone 
 
 ### app/src/test/java/dev/local/simplenotes/data/notes/NoteFormatTest.kt
 - **Does:** unit tests for the SN1 note file format (round trip, empty body, colon in title, headerless file, singleLine).
+
+### Supreme (SN) touched files
+- `ui/theme/Style.kt`: new `Styles` entry Supreme + `weightContrast` token. `ui/theme/Theme.kt`: `typographyFor(font, weightContrast)` / `supremeTypography`. `data/settings/SettingsRepository.kt`: `Style.Supreme`. `ui/settings/SettingsScreen.kt`: Style row = two stacked SegmentedPills.

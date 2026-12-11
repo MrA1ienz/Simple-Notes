@@ -25,7 +25,8 @@ enum class Style(val label: String) {
     Classic("Classic"),
     Polished("Polished"),
     Minimal("Minimal"),
-    Mono("Mono");
+    Mono("Mono"),
+    Supreme("Supreme");
 
     companion object {
         /** Unknown/missing = Classic. Legacy saved value "Old" migrates to Classic. */

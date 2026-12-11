@@ -39,7 +39,22 @@ val Inter = FontFamily(
 )
 
 /** Type scale in [font] (Inter in Classic/Polished/Minimal, platform monospace in Mono). */
-fun typographyFor(font: FontFamily) = Typography(
+fun typographyFor(font: FontFamily, weightContrast: Boolean = false) = if (weightContrast) supremeTypography(font) else classicTypography(font)
+
+/** Supreme: Light (300) body against Medium (500) headings and labels, headings larger. */
+private fun supremeTypography(font: FontFamily): Typography {
+    val base = classicTypography(font)
+    fun TextStyle.light() = copy(fontWeight = FontWeight.Light)
+    return base.copy(
+        headlineMedium = base.headlineMedium.copy(fontSize = 28.sp, lineHeight = 34.sp),
+        titleLarge = base.titleLarge.copy(fontSize = 24.sp, lineHeight = 30.sp),
+        titleMedium = base.titleMedium.copy(fontSize = 20.sp, lineHeight = 26.sp),
+        bodyLarge = base.bodyLarge.light(),
+        bodyMedium = base.bodyMedium.light(),
+    )
+}
+
+private fun classicTypography(font: FontFamily) = Typography(
     headlineMedium = TextStyle(
         fontFamily = font, fontWeight = FontWeight.Medium,
         fontSize = 22.sp, lineHeight = 30.sp,
@@ -173,7 +188,7 @@ fun SimpleNotesTheme(themeMode: ThemeMode, style: Style = Style.Classic, content
     ) {
         MaterialTheme(
             colorScheme = scheme,
-            typography = typographyFor(tokens.font),
+            typography = typographyFor(tokens.font, tokens.weightContrast),
             content = content,
         )
     }
