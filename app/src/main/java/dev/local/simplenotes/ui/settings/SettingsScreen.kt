@@ -17,6 +17,9 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.Alignment
+import androidx.compose.ui.draw.drawBehind
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.foundation.layout.Box
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
@@ -27,6 +30,7 @@ import dev.local.simplenotes.data.settings.ListStyle
 import dev.local.simplenotes.data.settings.Style
 import dev.local.simplenotes.data.settings.ThemeMode
 import dev.local.simplenotes.ui.theme.HairlineDivider
+import dev.local.simplenotes.ui.theme.LocalStyle
 import dev.local.simplenotes.ui.theme.LocalAppColors
 import dev.local.simplenotes.ui.theme.PanelBox
 import dev.local.simplenotes.ui.theme.SectionLabel
@@ -76,6 +80,19 @@ fun SettingsScreen(onBack: () -> Unit) {
                         style = MaterialTheme.typography.bodyLarge,
                         color = colors.text,
                     )
+                if (LocalStyle.current.bracketed) {
+                    // Mono settings rows: dotted leader before the value.
+                    Box(
+                        Modifier.weight(1f).height(24.dp).padding(horizontal = 8.dp)
+                            .drawBehind {
+                                var x = 2.dp.toPx()
+                                while (x < size.width) {
+                                    drawCircle(colors.secondary, radius = 1.dp.toPx(), center = Offset(x, size.height / 2))
+                                    x += 8.dp.toPx()
+                                }
+                            },
+                    )
+                }
                     SegmentedPills(
                         options = listOf("AMOLED", "Dark", "Light"),
                         selectedIndex = settings.theme.ordinal,
@@ -97,6 +114,19 @@ fun SettingsScreen(onBack: () -> Unit) {
                         style = MaterialTheme.typography.bodyLarge,
                         color = colors.text,
                     )
+                if (LocalStyle.current.bracketed) {
+                    // Mono settings rows: dotted leader before the value.
+                    Box(
+                        Modifier.weight(1f).height(24.dp).padding(horizontal = 8.dp)
+                            .drawBehind {
+                                var x = 2.dp.toPx()
+                                while (x < size.width) {
+                                    drawCircle(colors.secondary, radius = 1.dp.toPx(), center = Offset(x, size.height / 2))
+                                    x += 8.dp.toPx()
+                                }
+                            },
+                    )
+                }
                     SegmentedPills(
                         options = Style.entries.map { it.label },
                         selectedIndex = settings.style.ordinal,
@@ -124,6 +154,19 @@ fun SettingsScreen(onBack: () -> Unit) {
                     style = MaterialTheme.typography.bodyLarge,
                     color = colors.text,
                 )
+                if (LocalStyle.current.bracketed) {
+                    // Mono settings rows: dotted leader before the value.
+                    Box(
+                        Modifier.weight(1f).height(24.dp).padding(horizontal = 8.dp)
+                            .drawBehind {
+                                var x = 2.dp.toPx()
+                                while (x < size.width) {
+                                    drawCircle(colors.secondary, radius = 1.dp.toPx(), center = Offset(x, size.height / 2))
+                                    x += 8.dp.toPx()
+                                }
+                            },
+                    )
+                }
                 SegmentedPills(
                     options = listOf("1. Numbers", "\u2022 Bullets"),
                     selectedIndex = if (settings.listStyle == ListStyle.Numbers) 0 else 1,
