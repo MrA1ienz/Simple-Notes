@@ -25,6 +25,7 @@ import dev.local.simplenotes.R
 import dev.local.simplenotes.data.settings.AppSettings
 import dev.local.simplenotes.data.settings.ListStyle
 import dev.local.simplenotes.data.settings.ThemeMode
+import dev.local.simplenotes.ui.theme.HairlineDivider
 import dev.local.simplenotes.ui.theme.LocalAppColors
 import dev.local.simplenotes.ui.theme.PanelBox
 import dev.local.simplenotes.ui.theme.SectionLabel
@@ -61,25 +62,46 @@ fun SettingsScreen(onBack: () -> Unit) {
         SectionLabel("APPEARANCE")
         Spacer(Modifier.height(8.dp))
         PanelBox(Modifier.fillMaxWidth()) {
-            Row(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .padding(16.dp),
-                verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.SpaceBetween,
-            ) {
-                Text(
-                    text = "Theme",
-                    style = MaterialTheme.typography.bodyLarge,
-                    color = colors.text,
-                )
-                SegmentedPills(
-                    options = listOf("AMOLED", "Dark", "Light"),
-                    selectedIndex = settings.theme.ordinal,
-                    onSelect = { index ->
-                        scope.launch { AppGraph.settings.setTheme(ThemeMode.entries[index]) }
-                    },
-                )
+            Column {
+                Row(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(16.dp),
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.SpaceBetween,
+                ) {
+                    Text(
+                        text = "Theme",
+                        style = MaterialTheme.typography.bodyLarge,
+                        color = colors.text,
+                    )
+                    SegmentedPills(
+                        options = listOf("AMOLED", "Dark", "Light"),
+                        selectedIndex = settings.theme.ordinal,
+                        onSelect = { index ->
+                            scope.launch { AppGraph.settings.setTheme(ThemeMode.entries[index]) }
+                        },
+                    )
+                }
+                HairlineDivider(Modifier.padding(horizontal = 16.dp))
+                Row(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(16.dp),
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.SpaceBetween,
+                ) {
+                    Text(
+                        text = "Style",
+                        style = MaterialTheme.typography.bodyLarge,
+                        color = colors.text,
+                    )
+                    Text(
+                        text = settings.style.label,
+                        style = MaterialTheme.typography.bodyLarge,
+                        color = colors.secondary,
+                    )
+                }
             }
         }
 

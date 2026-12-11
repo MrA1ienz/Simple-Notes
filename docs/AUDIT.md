@@ -6,6 +6,12 @@ Newest entry at the **top**. One entry per task. When a phase is finished, repla
 
 ## Log
 
+## 2026-12-11 — Style setting (owner request, tag `before-fixes`)
+- **Asked:** Settings gets a "Style" row; the current look is named "Old", default and only option; small registry (enum + one theme-tokens object) so a new style can be added in one place without rewriting screens; no new looks.
+- **Did:** `Style` enum (Old) + `style` field / key / `setStyle` in `data/settings/SettingsRepository.kt`; new `ui/theme/Style.kt` with `StyleTokens` (font) and `Styles.of(...)`; `Theme.kt` `Inter` made shared; APPEARANCE panel in `SettingsScreen.kt` now has a read-only Style row showing "Old" (hairline divider between the rows). No visual change.
+- **Verified:** `./gradlew assembleDebug` and `./gradlew test` pass (needed a local `sdk.dir`; not committed). Not seen on a device (no phone connected).
+- **Undo:** `git reset --hard before-fixes`
+
 ## 2026-12-10 — UI polish (owner request, tag `before-ui-polish`)
 - **Asked:** small polish only; the look stays. Shared motion tokens, screen transition, dialog fade/rise, one press effect, spacing fixes, nothing animated that must react at once, no motion when "Remove animations" is on.
 - **Audit (read from the code; no emulator was running, so no screenshots):**

@@ -137,18 +137,22 @@ Updated for the full build (N0–N5). Nothing here has been tested on the phone 
 - **Last changed:** Phase N1.1, background callback in N1.4, rename in N2.4, Review fix 5, fix D
 
 ### app/src/main/java/dev/local/simplenotes/data/settings/SettingsRepository.kt
-- **Does:** DataStore (Preferences) for theme (AMOLED/Dark/Light) and list style (numbers/bullets), plus the `AppSettings` data class and the two enums.
+- **Does:** DataStore (Preferences) for theme (AMOLED/Dark/Light), list style (numbers/bullets) and style preset ("Old"), plus the `AppSettings` data class and the three enums.
 - **Used by:** theme, settings screen, browse cards, read view.
-- **Last changed:** Phase N5.1 / N5.2
+- **Last changed:** Style setting (style / setStyle)
 
 ### app/src/main/java/dev/local/simplenotes/ui/theme/Color.kt
 - **Does:** the three palettes from docs/UI.md as `AppColors` objects: AMOLED, Dark, Light.
 - **Last changed:** Phase N1.2
 
 ### app/src/main/java/dev/local/simplenotes/ui/theme/Theme.kt
-- **Does:** Inter type scale, `SimpleNotesTheme(themeMode)`, `LocalAppColors`. UI polish: also the motion tokens (`Motion`: 200 ms, one easing, press scale 0.97, 8 dp rise), `LocalReduceMotion` (true when Android's "Remove animations" is on; updates live) and `motionSpec()`.
+- **Does:** Inter type scale, `SimpleNotesTheme(themeMode)`, `LocalAppColors`. UI polish: also the motion tokens (`Motion`: 200 ms, one easing, press scale 0.97, 8 dp rise), `LocalReduceMotion` (true when Android's "Remove animations" is on; updates live) and `motionSpec()`. `Inter` is now shared with `Style.kt`.
 - **Watch out:** Material 3 colours are only a thin mapping; screens must read `LocalAppColors`.
-- **Last changed:** Phase N1.2
+- **Last changed:** Style setting
+
+### app/src/main/java/dev/local/simplenotes/ui/theme/Style.kt
+- **Does:** `StyleTokens` (font) and `Styles.of(style)` mapping each `Style` enum value to its tokens. "Old" is the only entry and keeps today's look; adding a look = one enum value (SettingsRepository) + one entry here.
+- **Last changed:** Style setting
 
 ### app/src/main/java/dev/local/simplenotes/ui/theme/DialogMotion.kt
 - **Does:** `AnimatedDialogHost(target) { item -> dialog }` keeps a dialog composed while it fades out; `DialogWindowMotion()` (call once in a dialog slot, draws nothing) fades the dialog window with a tiny rise and dim, replacing the system dialog animation, and blocks touches while leaving. Used for the B2 action/rename/delete dialogs and the two B1 dialogs.
@@ -209,8 +213,8 @@ Updated for the full build (N0–N5). Nothing here has been tested on the phone 
 - **Last changed:** Phase N3.1–N3.2
 
 ### app/src/main/java/dev/local/simplenotes/ui/settings/SettingsScreen.kt
-- **Does:** Settings. Back + title, APPEARANCE panel with theme pills, LISTS panel with list-style pills. Writes straight to DataStore, so a change is saved at once.
-- **Last changed:** Phase N5.1–N5.2
+- **Does:** Settings. Back + title, APPEARANCE panel with theme pills and a read-only Style row ("Old" — the only look), LISTS panel with list-style pills. Writes straight to DataStore, so a change is saved at once.
+- **Last changed:** Style setting
 
 ## Docs
 

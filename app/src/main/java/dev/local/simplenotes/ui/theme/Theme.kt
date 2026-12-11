@@ -31,7 +31,7 @@ import androidx.compose.ui.unit.sp
 import dev.local.simplenotes.R
 import dev.local.simplenotes.data.settings.ThemeMode
 
-private val Inter = FontFamily(
+val Inter = FontFamily(
     Font(R.font.inter_light, FontWeight.Light),
     Font(R.font.inter_regular, FontWeight.Normal),
     Font(R.font.inter_medium, FontWeight.Medium),

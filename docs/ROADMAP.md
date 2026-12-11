@@ -2,7 +2,7 @@
 
 **Current phase:** all phases built — waiting for the phone test
 **Next step:** install, then test N0.1 in docs/TEST-CHECKLIST.md
-**Last updated:** 2026-12-09
+**Last updated:** 2026-12-11 (owner fixes: Style setting "Old" — built and JVM-tested, not phone-tested)
 
 Tick `[x]` only when "Done when" passes on the phone. Commit after every tick.
 
@@ -50,3 +50,7 @@ Built: yes. Tested: no.
 - [ ] N5.3 Compare every screen with docs/ui/ pictures and docs/UI.md, then fix differences
 **Done when:** choices survive a restart, and a week of daily use passes with no lost notes.
 Built: yes, except the picture comparison (the N01–N06 pictures are missing; compared against `refrence/` HTML and UI.md instead). Tested: no.
+
+## Owner fixes (2026-12-11, tag `before-fixes`)
+- Style setting: Settings → APPEARANCE has a "Style" row showing "Old" (the current look, default and only option); registry in `ui/theme/Style.kt` + `Style` enum in the settings repository for adding a look later.
+- Built and JVM-tested (`assembleDebug`, `test`); phone test list is in the owner's reply.

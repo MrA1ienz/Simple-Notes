@@ -20,9 +20,19 @@ enum class ListStyle { Numbers, Bullets;
     }
 }
 
+/** Named look preset. "Old" is today's look and the only option for now. */
+enum class Style(val label: String) {
+    Old("Old");
+
+    companion object {
+        fun from(value: String?): Style = entries.firstOrNull { it.name == value } ?: Old
+    }
+}
+
 data class AppSettings(
     val theme: ThemeMode = ThemeMode.Amoled,
     val listStyle: ListStyle = ListStyle.Numbers,
+    val style: Style = Style.Old,
 )
 
 private val Context.settingsDataStore by preferencesDataStore(name = "settings")
@@ -32,12 +42,14 @@ class SettingsRepository(private val context: Context) {
     private object Keys {
         val theme = stringPreferencesKey("theme")
         val listStyle = stringPreferencesKey("list_style")
+        val style = stringPreferencesKey("style")
     }
 
     val settings: Flow<AppSettings> = context.settingsDataStore.data.map { prefs ->
         AppSettings(
             theme = ThemeMode.from(prefs[Keys.theme]),
             listStyle = ListStyle.from(prefs[Keys.listStyle]),
+            style = Style.from(prefs[Keys.style]),
         )
     }
 
@@ -47,5 +59,9 @@ class SettingsRepository(private val context: Context) {
 
     suspend fun setListStyle(style: ListStyle) {
         context.settingsDataStore.edit { it[Keys.listStyle] = style.name }
+    }
+
+    suspend fun setStyle(style: Style) {
+        context.settingsDataStore.edit { it[Keys.style] = style.name }
     }
 }
