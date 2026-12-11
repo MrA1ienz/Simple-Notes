@@ -38,38 +38,38 @@ val Inter = FontFamily(
     Font(R.font.inter_medium, FontWeight.Medium),
 )
 
-/** Inter-based type scale. Screen titles are 22sp Medium, note text 16sp with 1.5 line height. */
-val SimpleNotesTypography = Typography(
+/** Type scale in [font] (Inter in Classic/Polished/Minimal, platform monospace in Mono). */
+fun typographyFor(font: FontFamily) = Typography(
     headlineMedium = TextStyle(
-        fontFamily = Inter, fontWeight = FontWeight.Medium,
+        fontFamily = font, fontWeight = FontWeight.Medium,
         fontSize = 22.sp, lineHeight = 30.sp,
     ),
     titleLarge = TextStyle(
-        fontFamily = Inter, fontWeight = FontWeight.Medium,
+        fontFamily = font, fontWeight = FontWeight.Medium,
         fontSize = 20.sp, lineHeight = 28.sp,
     ),
     titleMedium = TextStyle(
-        fontFamily = Inter, fontWeight = FontWeight.Medium,
+        fontFamily = font, fontWeight = FontWeight.Medium,
         fontSize = 18.sp, lineHeight = 24.sp,
     ),
     bodyLarge = TextStyle(
-        fontFamily = Inter, fontWeight = FontWeight.Normal,
+        fontFamily = font, fontWeight = FontWeight.Normal,
         fontSize = 16.sp, lineHeight = 24.sp,
     ),
     bodyMedium = TextStyle(
-        fontFamily = Inter, fontWeight = FontWeight.Normal,
+        fontFamily = font, fontWeight = FontWeight.Normal,
         fontSize = 14.sp, lineHeight = 20.sp,
     ),
     labelLarge = TextStyle(
-        fontFamily = Inter, fontWeight = FontWeight.Medium,
+        fontFamily = font, fontWeight = FontWeight.Medium,
         fontSize = 15.sp, lineHeight = 20.sp,
     ),
     labelMedium = TextStyle(
-        fontFamily = Inter, fontWeight = FontWeight.Medium,
+        fontFamily = font, fontWeight = FontWeight.Medium,
         fontSize = 13.sp, lineHeight = 18.sp,
     ),
     labelSmall = TextStyle(
-        fontFamily = Inter, fontWeight = FontWeight.Medium,
+        fontFamily = font, fontWeight = FontWeight.Medium,
         fontSize = 12.sp, lineHeight = 16.sp, letterSpacing = 0.5.sp,
     ),
 )
@@ -127,10 +127,18 @@ private fun rememberReduceMotion(): Boolean {
 @Composable
 fun SimpleNotesTheme(themeMode: ThemeMode, style: Style = Style.Classic, content: @Composable () -> Unit) {
     val tokens = Styles.of(style)
-    val colors = when (themeMode) {
+    var colors = when (themeMode) {
         ThemeMode.Amoled -> AmoledColors
         ThemeMode.Dark -> DarkColors
         ThemeMode.Light -> LightColors
+    }
+    // Open styles (Minimal, Mono): panels are the background (no fills); the style's
+    // divider colour replaces the hairline on AMOLED (Dark/Light keep their theme hairline).
+    if (!tokens.panelFilled) {
+        colors = colors.copy(panel = colors.background, raised = colors.background)
+        if (themeMode == ThemeMode.Amoled && tokens.lineColor != null) {
+            colors = colors.copy(hairline = tokens.lineColor)
+        }
     }
     val scheme = if (themeMode == ThemeMode.Light) {
         lightColorScheme(
@@ -165,7 +173,7 @@ fun SimpleNotesTheme(themeMode: ThemeMode, style: Style = Style.Classic, content
     ) {
         MaterialTheme(
             colorScheme = scheme,
-            typography = SimpleNotesTypography,
+            typography = typographyFor(tokens.font),
             content = content,
         )
     }

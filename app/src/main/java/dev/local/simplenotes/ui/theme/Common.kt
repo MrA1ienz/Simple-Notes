@@ -50,6 +50,23 @@ fun TopIconButton(
 ) {
     val colors = LocalAppColors.current
     val tint = if (active) colors.onButton else colors.text
+    if (LocalStyle.current.bracketed) {
+        // Terminal style: gear is [*], back is <-, other icons become bracketed text.
+        val glyph = when (label) {
+            "Settings" -> "[*]"
+            "Back" -> "<-"
+            else -> buttonLabel(label)
+        }
+        Box(
+            modifier = modifier
+                .pressable(role = Role.Button, onClickLabel = label, onClick = onClick)
+                .size(48.dp),
+            contentAlignment = Alignment.Center,
+        ) {
+            Text(glyph, style = MaterialTheme.typography.labelLarge, color = if (active) colors.text else colors.secondary)
+        }
+        return
+    }
     Box(
         modifier = modifier
             .pressable(role = Role.Button, onClickLabel = label, onClick = onClick)
@@ -80,12 +97,28 @@ fun HairlineDivider(modifier: Modifier = Modifier) {
 @Composable
 fun FilledButton(text: String, onClick: () -> Unit, modifier: Modifier = Modifier) {
     val colors = LocalAppColors.current
+    val st = LocalStyle.current
+    if (st.bracketed) {
+        // Mono: plain bracketed text action, no fill ([ save ]).
+        Box(
+            modifier = modifier
+                .pressable(role = Role.Button, onClick = onClick)
+                .defaultMinSize(minWidth = 48.dp, minHeight = 48.dp)
+                .padding(horizontal = 12.dp, vertical = 12.dp),
+            contentAlignment = Alignment.Center,
+        ) {
+            Text(buttonLabel(text), style = MaterialTheme.typography.labelLarge, color = colors.text, fontWeight = FontWeight.Medium)
+        }
+        return
+    }
+    val corner: androidx.compose.ui.graphics.Shape =
+        if (st.pillButtons) RoundedCornerShape(50) else RoundedCornerShape(st.buttonCorner)
     Box(
         modifier = modifier
             .pressable(role = Role.Button, onClick = onClick)
-            .clip(RoundedCornerShape(LocalStyle.current.buttonCorner))
+            .clip(corner)
             .background(colors.buttonFill)
-            .defaultMinSize(minHeight = 48.dp)
+            .defaultMinSize(minHeight = if (st.pillButtons) 56.dp else 48.dp)
             .padding(horizontal = 24.dp, vertical = 12.dp),
         contentAlignment = Alignment.Center,
     ) {
@@ -106,6 +139,19 @@ fun OutlineButton(
     @DrawableRes icon: Int? = null,
 ) {
     val colors = LocalAppColors.current
+    if (!LocalStyle.current.panelFilled) {
+        // Open styles: plain text action, no box, no icon (Mono: [ share ]).
+        Box(
+            modifier = modifier
+                .pressable(role = Role.Button, onClick = onClick)
+                .defaultMinSize(minWidth = 48.dp, minHeight = 48.dp)
+                .padding(horizontal = 12.dp, vertical = 12.dp),
+            contentAlignment = Alignment.Center,
+        ) {
+            Text(buttonLabel(text), style = MaterialTheme.typography.labelLarge, color = colors.text)
+        }
+        return
+    }
     Row(
         modifier = modifier
             .pressable(role = Role.Button, onClick = onClick)
@@ -137,6 +183,31 @@ fun SegmentedPills(
     modifier: Modifier = Modifier,
 ) {
     val colors = LocalAppColors.current
+    if (!LocalStyle.current.panelFilled) {
+        // Open styles: plain text tabs (Minimal: Named / Quick, selected white;
+        // Mono: [ named ] selected). No pill track, fill or border.
+        Row(modifier = modifier, horizontalArrangement = Arrangement.spacedBy(4.dp)) {
+            options.forEachIndexed { index, label ->
+                val selected = index == selectedIndex
+                Box(
+                    modifier = Modifier
+                        .pressable(role = Role.Tab) { onSelect(index) }
+                        .defaultMinSize(minWidth = 48.dp, minHeight = 48.dp)
+                        .padding(horizontal = 12.dp, vertical = 12.dp),
+                    contentAlignment = Alignment.Center,
+                ) {
+                    Text(
+                        text = if (selected) buttonLabel(label) else label,
+                        style = MaterialTheme.typography.labelLarge,
+                        color = if (selected) colors.text else colors.secondary,
+                        fontWeight = if (selected) FontWeight.Medium else FontWeight.Normal,
+                        maxLines = 1,
+                    )
+                }
+            }
+        }
+        return
+    }
     Row(
         modifier = modifier
             .clip(RoundedCornerShape(50))
@@ -152,7 +223,7 @@ fun SegmentedPills(
                     .pressable(role = Role.Tab) { onSelect(index) }
                     .clip(RoundedCornerShape(50))
                     .background(if (selected) colors.buttonFill else Color.Transparent)
-                    .padding(horizontal = pick(14.dp, 16.dp), vertical = pick(6.dp, 13.dp)),
+                    .padding(horizontal = if (options.size >= 4) 10.dp else pick(14.dp, 16.dp), vertical = pick(6.dp, 13.dp)),
                 contentAlignment = Alignment.Center,
             ) {
                 Text(
@@ -168,9 +239,20 @@ fun SegmentedPills(
 @Composable
 fun SectionLabel(text: String, modifier: Modifier = Modifier) {
     val colors = LocalAppColors.current
+    val st = LocalStyle.current
+    val label = when {
+        st.bracketed -> "-- " + text.lowercase().replaceFirstChar { it.uppercase() } + " --"
+        !st.panelFilled -> text.lowercase().replaceFirstChar { it.uppercase() }
+        else -> text.uppercase()
+    }
+    val style = if (!st.panelFilled) {
+        MaterialTheme.typography.labelMedium.copy(letterSpacing = androidx.compose.ui.unit.TextUnit.Unspecified)
+    } else {
+        MaterialTheme.typography.labelSmall
+    }
     Text(
-        text = text.uppercase(),
-        style = MaterialTheme.typography.labelSmall,
+        text = label,
+        style = style,
         color = colors.secondary,
         modifier = modifier.padding(horizontal = 4.dp, vertical = 4.dp),
     )

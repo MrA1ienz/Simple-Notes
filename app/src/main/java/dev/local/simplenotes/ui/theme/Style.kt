@@ -42,6 +42,12 @@ data class StyleTokens(
     val easing: CubicBezierEasing,
     // true = the refined variant of the current look (Polished): same colours, tidy details
     val refined: Boolean,
+    // Divider line colour on AMOLED (null = theme hairline): Minimal #1F1F1F, Mono #333333
+    val lineColor: androidx.compose.ui.graphics.Color? = null,
+    // Mono text buttons: [ save ], [*] gear, <- back
+    val bracketed: Boolean = false,
+    // The single primary action is a full pill (Minimal Save)
+    val pillButtons: Boolean = false,
 )
 
 enum class ListMode { CARDS, TEXT }
@@ -57,6 +63,8 @@ object Styles {
         border: Dp, filled: Boolean, listMode: ListMode,
         buttonStyle: ButtonStyle, divider: DividerStyle,
         motion: Boolean, refined: Boolean = false,
+        lineColor: androidx.compose.ui.graphics.Color? = null,
+        bracketed: Boolean = false, pillButtons: Boolean = false,
     ) = StyleTokens(
         font = font,
         noteText = TextStyle(fontFamily = font, fontWeight = noteWeight, fontSize = noteSize.sp, lineHeight = (noteSize * 1.5f).sp),
@@ -69,6 +77,7 @@ object Styles {
         dividerStyle = divider,
         motionEnabled = motion,
         refined = refined,
+        lineColor = lineColor, bracketed = bracketed, pillButtons = pillButtons,
         durationMs = if (motion) 200 else 0,
         easing = CubicBezierEasing(0.2f, 0f, 0f, 1f),
     )
@@ -95,6 +104,30 @@ object Styles {
             buttonStyle = ButtonStyle.FILLED, divider = DividerStyle.BORDER,
             motion = true, refined = true,
         ),
+        // Minimal = typographic only (reference design/minimal): 17sp body, no fills/borders,
+        // 12% white dividers, plain text list, one pill primary (Save).
+        Style.Minimal to tokens(
+            font = Inter,
+            noteWeight = FontWeight.Normal, noteSize = 17,
+            card = 0.dp, button = 0.dp, popup = 0.dp,
+            border = 0.dp, filled = false,
+            listMode = ListMode.TEXT,
+            buttonStyle = ButtonStyle.FILLED, divider = DividerStyle.LINE,
+            motion = true, refined = true,
+            lineColor = androidx.compose.ui.graphics.Color(0xFF1F1F1F), pillButtons = true,
+        ),
+        // Mono = terminal (reference design/mono): monospace (platform stand-in, JetBrains Mono
+        // not bundled), square, 20% white 1dp lines, bracketed labels, plain text actions.
+        Style.Mono to tokens(
+            font = FontFamily.Monospace,
+            noteWeight = FontWeight.Normal, noteSize = 16,
+            card = 0.dp, button = 0.dp, popup = 0.dp,
+            border = 1.dp, filled = false,
+            listMode = ListMode.TEXT,
+            buttonStyle = ButtonStyle.PLAIN, divider = DividerStyle.LINE,
+            motion = true, refined = true,
+            lineColor = androidx.compose.ui.graphics.Color(0xFF333333), bracketed = true,
+        ),
     )
 
     fun of(style: Style): StyleTokens = tokens.getValue(style)
@@ -106,3 +139,8 @@ object Styles {
  */
 @Composable
 fun <T> pick(classic: T, other: T): T = if (!LocalStyle.current.refined) classic else other
+
+/** Mono text-button label: [ save ]. Plain label in every other style. */
+@Composable
+fun buttonLabel(text: String): String =
+    if (LocalStyle.current.bracketed) "[ " + text.lowercase() + " ]" else text
