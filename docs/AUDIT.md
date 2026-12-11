@@ -4,6 +4,12 @@ Newest entry at the **top**. One entry per task. When a phase is finished, repla
 
 ---
 
+## 2026-12-11 — SN Mono finished (tag `before-mono` → `after-mono`)
+- **Did:** Mono on the Minimal open layout: platform-monospace typography (generated per style; Classic/Polished/Minimal Inter unchanged), `[ named ]` selected tab, `[*]` gear, `-- Today --` headers, `title - preview` lines, `[ + ]`, `<-` back, `[ list ]` toggle, `[ save ]`, read `[ back ] [ edit ] [ share ]`, `> Rename` first long-press item, dotted-leader settings rows with bracketed segmented values. JetBrains Mono is not bundled (no new files/deps) — platform monospace stands in.
+- **Kept functional form:** Style row stays a 4-way segmented picker (reference mock shows a read-only `MONO` value from before four styles existed); with 4 options the filled-style pill padding drops to 10dp so the row fits (2-option rows keep 14/16dp).
+- **Verified:** `./gradlew assembleDebug test` green per commit. No screenshots (E-STYLE-01/03).
+- **Undo:** `git reset --hard before-mono`
+
 ## 2026-12-11 — SN Minimal + Mono groundwork (tag `before-minimal-sn` → `after-minimal`)
 - **Did:** `Style.Minimal`/`Style.Mono` (saved by name; Classic/Polished values unchanged). Minimal: plain-line notes list (title + one-line preview under date labels, dividers), text tabs, thin `+` add button, write screen with full-width pill Save and plain `List` toggle, read screen text actions Back/Edit/Share, open long-press sheet, settings without panels. Theme: open styles get panel/raised = background; Minimal hairline `#1F1F1F` on AMOLED. Mono shares the open layout (monospace typography generated per style — Classic/Polished/Minimal Inter values identical to before).
 - **Classic check:** token diff `before-styles..HEAD` re-verified — every Classic literal unchanged (corners 16/14/24, border 1dp, pick() classic args). No Classic fix needed in SN (unlike FL).

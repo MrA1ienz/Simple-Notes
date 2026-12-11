@@ -1,6 +1,6 @@
 # ROADMAP — SimpleNotes (start after the launcher)
 
-**Current phase:** all phases built — waiting for the phone test. Styles: Classic/Polished/Minimal done (tags `after-classic`/`after-polished`/`after-minimal`), Mono shares the Minimal layout.
+**Current phase:** all phases built — waiting for the phone test. Styles: Classic/Polished/Minimal/Mono done (tags `after-classic`/`after-polished`/`after-minimal`/`after-mono`).
 **Next step:** install, then test N0.1 in docs/TEST-CHECKLIST.md
 **Last updated:** 2026-12-11 (owner fixes: Style setting "Old" — built and JVM-tested, not phone-tested)
 
