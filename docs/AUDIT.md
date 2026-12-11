@@ -4,6 +4,12 @@ Newest entry at the **top**. One entry per task. When a phase is finished, repla
 
 ---
 
+## 2026-12-11 — Checks: contrast, touch targets, font scale
+- **Contrast (computed from the theme hex values):** main text 16.0-19.3:1, secondary 5.1-7.8:1, button text on button fill 16.0-19.3:1 in AMOLED/Dark/Light — all pass 4.5:1 in every style (styles do not change text colours). The `faint` colour is 2.2-3.1:1 but is only used for disabled/placeholder text; raising it would change Classic, so it stays (pre-existing).
+- **Touch targets:** open styles use >=48dp everywhere (tabs, text actions, `[ + ]`, toggles). Polished pills were 44dp (padding 13 + 18dp text) → now 15dp padding = 48dp. Classic pills stay ~30dp — pre-existing, owner-accepted in the UI-polish audit, and changing them would alter Classic. FL checked per screen: pill/timer buttons 56dp, chips 48dp, steppers 48dp, gear 48dp, menu rows 56dp.
+- **Font scale 1.3 (no device — code review only):** SN 4-option Style row gets 11sp labels + 10dp padding so it fits; FL blocker rows already stack label-over-steppers; list rows ellipsize one line by design; clock/timer digits (96sp Classic/Minimal, 88sp Mono) can clip horizontally at 1.3 — same as Classic today, digits are never shrunk (UI.md rule).
+- **Undo:** `git reset --hard before-mono`
+
 ## 2026-12-11 — SN Mono finished (tag `before-mono` → `after-mono`)
 - **Did:** Mono on the Minimal open layout: platform-monospace typography (generated per style; Classic/Polished/Minimal Inter unchanged), `[ named ]` selected tab, `[*]` gear, `-- Today --` headers, `title - preview` lines, `[ + ]`, `<-` back, `[ list ]` toggle, `[ save ]`, read `[ back ] [ edit ] [ share ]`, `> Rename` first long-press item, dotted-leader settings rows with bracketed segmented values. JetBrains Mono is not bundled (no new files/deps) — platform monospace stands in.
 - **Kept functional form:** Style row stays a 4-way segmented picker (reference mock shows a read-only `MONO` value from before four styles existed); with 4 options the filled-style pill padding drops to 10dp so the row fits (2-option rows keep 14/16dp).
