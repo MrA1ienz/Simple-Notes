@@ -39,6 +39,7 @@ import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 
 @Composable
 fun TopIconButton(
@@ -223,13 +224,18 @@ fun SegmentedPills(
                     .pressable(role = Role.Tab) { onSelect(index) }
                     .clip(RoundedCornerShape(50))
                     .background(if (selected) colors.buttonFill else Color.Transparent)
-                    .padding(horizontal = if (options.size >= 4) 10.dp else pick(14.dp, 16.dp), vertical = pick(6.dp, 13.dp)),
+                    .padding(horizontal = if (options.size >= 4) 10.dp else pick(14.dp, 16.dp), vertical = pick(6.dp, 15.dp)),
                 contentAlignment = Alignment.Center,
             ) {
                 Text(
                     text = label,
-                    style = MaterialTheme.typography.labelMedium,
+                    style = if (options.size >= 4) {
+                        MaterialTheme.typography.labelMedium.copy(fontSize = 11.sp, lineHeight = 14.sp)
+                    } else {
+                        MaterialTheme.typography.labelMedium
+                    },
                     color = if (selected) colors.onButton else colors.secondary,
+                    maxLines = 1,
                 )
             }
         }
