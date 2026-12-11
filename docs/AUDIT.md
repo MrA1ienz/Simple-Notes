@@ -4,6 +4,10 @@ Newest entry at the **top**. One entry per task. When a phase is finished, repla
 
 ---
 
+## 2026-12-11 — Handoff record (Classic + Polished done; Minimal/Mono not started)
+- **Done (verified by git, supersedes the earlier draft of this entry):** tag `after-polished` (ae5c303) exists at HEAD; Classic (tag `after-classic`, c1339cb) and Polished are in the registry. Classic pixel-identity unverified (emulator segfaults, see docs/ERRORS.md).
+- **Not done:** Minimal, Mono; any registry beyond Classic+Polished.
+
 ## 2026-12-11 — Styles Phase 2: Polished (owner request, tag `before-polished`)
 - **Asked:** refined version of the current look, not a redesign; new Style option; Classic untouched.
 - **Reference:** gemini/stitch folders are related monochrome mockups, not a polished copy of the current look, so the rules in the request were applied by judgement.
