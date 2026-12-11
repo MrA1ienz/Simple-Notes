@@ -52,6 +52,11 @@ import dev.local.simplenotes.ui.theme.AnimatedDialogHost
 import dev.local.simplenotes.ui.theme.DialogWindowMotion
 import dev.local.simplenotes.ui.theme.LocalAppColors
 import dev.local.simplenotes.ui.theme.TopIconButton
+import dev.local.simplenotes.ui.theme.LocalStyle
+import dev.local.simplenotes.ui.theme.buttonLabel
+import dev.local.simplenotes.ui.theme.pressable
+import androidx.compose.foundation.layout.defaultMinSize
+import androidx.compose.ui.semantics.Role
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
@@ -134,7 +139,7 @@ fun WriteScreen(noteId: String?, onOpenBrowse: () -> Unit, onLeave: () -> Unit) 
                             saveFailed = true
                         }
                     }
-                }) { Text("Delete", color = colors.text, fontWeight = FontWeight.SemiBold) }
+                }) { Text(buttonLabel("Delete"), color = colors.text, fontWeight = FontWeight.SemiBold) }
             },
             dismissButton = {
                 DialogAction(onClick = {
@@ -142,7 +147,7 @@ fun WriteScreen(noteId: String?, onOpenBrowse: () -> Unit, onLeave: () -> Unit) 
                     askDelete = null
                     leaving = true
                     then()
-                }) { Text("Keep", color = colors.secondary) }
+                }) { Text(buttonLabel("Keep"), color = colors.secondary) }
             },
         )
     }
@@ -161,7 +166,7 @@ fun WriteScreen(noteId: String?, onOpenBrowse: () -> Unit, onLeave: () -> Unit) 
                 )
             },
             confirmButton = {
-                DialogAction(onClick = { saveFailed = false }) { Text("OK", color = colors.text) }
+                DialogAction(onClick = { saveFailed = false }) { Text(buttonLabel("OK"), color = colors.text) }
             },
         )
     }
@@ -184,18 +189,56 @@ fun WriteScreen(noteId: String?, onOpenBrowse: () -> Unit, onLeave: () -> Unit) 
             .padding(horizontal = 24.dp)
     ) {
         Spacer(Modifier.height(24.dp))
-        Row(
-            modifier = Modifier.fillMaxWidth(),
-            horizontalArrangement = Arrangement.SpaceBetween,
-            verticalAlignment = Alignment.CenterVertically,
-        ) {
-            TopIconButton(R.drawable.ic_grid, "Saved notes", onClick = { saveAndLeave(true) })
-            TopIconButton(
-                icon = R.drawable.ic_list,
-                label = if (vm.listMode) "List mode on" else "List mode off",
-                active = vm.listMode,
-                onClick = { vm.toggleList(style) },
-            )
+        if (!LocalStyle.current.panelFilled) {
+            // Minimal/Mono write header: saved-notes glyph left, list-mode as plain text.
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.SpaceBetween,
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                if (LocalStyle.current.bracketed) {
+                    Box(
+                        modifier = Modifier
+                            .pressable(role = Role.Button, onClickLabel = "Saved notes") { saveAndLeave(true) }
+                            .defaultMinSize(minWidth = 48.dp, minHeight = 48.dp)
+                            .padding(horizontal = 12.dp, vertical = 12.dp),
+                        contentAlignment = Alignment.Center,
+                    ) { Text("<-", style = MaterialTheme.typography.labelLarge, color = colors.secondary) }
+                } else {
+                    TopIconButton(R.drawable.ic_grid, "Saved notes", onClick = { saveAndLeave(true) })
+                }
+                Box(
+                    modifier = Modifier
+                        .pressable(
+                            role = Role.Button,
+                            onClickLabel = if (vm.listMode) "List mode on" else "List mode off",
+                        ) { vm.toggleList(style) }
+                        .defaultMinSize(minWidth = 48.dp, minHeight = 48.dp)
+                        .padding(horizontal = 12.dp, vertical = 12.dp),
+                    contentAlignment = Alignment.Center,
+                ) {
+                    Text(
+                        buttonLabel("List"),
+                        style = MaterialTheme.typography.labelLarge,
+                        color = if (vm.listMode) colors.text else colors.secondary,
+                        fontWeight = if (vm.listMode) FontWeight.Medium else FontWeight.Normal,
+                    )
+                }
+            }
+        } else {
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.SpaceBetween,
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                TopIconButton(R.drawable.ic_grid, "Saved notes", onClick = { saveAndLeave(true) })
+                TopIconButton(
+                    icon = R.drawable.ic_list,
+                    label = if (vm.listMode) "List mode on" else "List mode off",
+                    active = vm.listMode,
+                    onClick = { vm.toggleList(style) },
+                )
+            }
         }
 
         Spacer(Modifier.height(24.dp))
@@ -235,7 +278,7 @@ fun WriteScreen(noteId: String?, onOpenBrowse: () -> Unit, onLeave: () -> Unit) 
                 .fillMaxWidth()
                 .weight(1f)
                 .focusRequester(bodyFocus),
-            textStyle = MaterialTheme.typography.bodyLarge.copy(color = colors.text),
+            textStyle = (if (!LocalStyle.current.panelFilled) LocalStyle.current.noteText else MaterialTheme.typography.bodyLarge).copy(color = colors.text),
             cursorBrush = SolidColor(colors.text),
             decorationBox = { inner ->
                 Box(Modifier.fillMaxSize()) {
@@ -253,13 +296,20 @@ fun WriteScreen(noteId: String?, onOpenBrowse: () -> Unit, onLeave: () -> Unit) 
             },
         )
 
-        Row(
-            modifier = Modifier
-                .fillMaxWidth()
-                .padding(vertical = 16.dp),
-            horizontalArrangement = Arrangement.End,
-        ) {
-            FilledButton(text = "Save", onClick = { saveAndLeave(true) })
+        if (LocalStyle.current.pillButtons) {
+            // Minimal: one full-width pill Save.
+            Box(Modifier.padding(vertical = 16.dp)) {
+                FilledButton(text = "Save", onClick = { saveAndLeave(true) }, modifier = Modifier.fillMaxWidth())
+            }
+        } else {
+            Row(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(vertical = 16.dp),
+                horizontalArrangement = Arrangement.End,
+            ) {
+                FilledButton(text = "Save", onClick = { saveAndLeave(true) })
+            }
         }
     }
 }

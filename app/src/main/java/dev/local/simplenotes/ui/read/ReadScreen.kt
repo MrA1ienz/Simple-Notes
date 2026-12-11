@@ -37,6 +37,11 @@ import dev.local.simplenotes.ui.theme.HairlineDivider
 import dev.local.simplenotes.ui.theme.LocalAppColors
 import dev.local.simplenotes.ui.theme.OutlineButton
 import dev.local.simplenotes.ui.theme.TopIconButton
+import dev.local.simplenotes.ui.theme.LocalStyle
+import dev.local.simplenotes.ui.theme.buttonLabel
+import dev.local.simplenotes.ui.theme.pressable
+import androidx.compose.foundation.layout.defaultMinSize
+import androidx.compose.ui.semantics.Role
 import dev.local.simplenotes.ui.write.ListText
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import kotlinx.coroutines.Dispatchers
@@ -61,13 +66,35 @@ fun ReadScreen(noteId: String, onBack: () -> Unit, onEdit: (String) -> Unit) {
             .padding(horizontal = 24.dp)
     ) {
         Spacer(Modifier.height(24.dp))
-        Row(
-            modifier = Modifier.fillMaxWidth(),
-            horizontalArrangement = Arrangement.SpaceBetween,
-            verticalAlignment = Alignment.CenterVertically,
-        ) {
-            TopIconButton(R.drawable.ic_back, "Back", onClick = onBack)
-            TopIconButton(R.drawable.ic_edit, "Edit note", onClick = { onEdit(noteId) })
+        if (!LocalStyle.current.panelFilled) {
+            // Minimal/Mono read actions: plain text Back / Edit (Mono: [ back ] [ edit ]).
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.SpaceBetween,
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                Box(
+                    modifier = Modifier.pressable(role = Role.Button, onClickLabel = "Back", onClick = onBack)
+                        .defaultMinSize(minWidth = 48.dp, minHeight = 48.dp)
+                        .padding(horizontal = 12.dp, vertical = 12.dp),
+                    contentAlignment = Alignment.Center,
+                ) { Text(buttonLabel("Back"), style = MaterialTheme.typography.labelLarge, color = colors.text) }
+                Box(
+                    modifier = Modifier.pressable(role = Role.Button, onClickLabel = "Edit note") { onEdit(noteId) }
+                        .defaultMinSize(minWidth = 48.dp, minHeight = 48.dp)
+                        .padding(horizontal = 12.dp, vertical = 12.dp),
+                    contentAlignment = Alignment.Center,
+                ) { Text(buttonLabel("Edit"), style = MaterialTheme.typography.labelLarge, color = colors.text) }
+            }
+        } else {
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.SpaceBetween,
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                TopIconButton(R.drawable.ic_back, "Back", onClick = onBack)
+                TopIconButton(R.drawable.ic_edit, "Edit note", onClick = { onEdit(noteId) })
+            }
         }
 
         Spacer(Modifier.height(24.dp))
@@ -111,13 +138,13 @@ fun ReadScreen(noteId: String, onBack: () -> Unit, onEdit: (String) -> Unit) {
                     Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                         Text(
                             text = ListText.prefix(index, settings.listStyle).trimEnd(),
-                            style = MaterialTheme.typography.bodyLarge,
+                            style = if (!LocalStyle.current.panelFilled) LocalStyle.current.noteText else MaterialTheme.typography.bodyLarge,
                             color = colors.secondary,
                             fontWeight = FontWeight.Normal,
                         )
                         Text(
                             text = item,
-                            style = MaterialTheme.typography.bodyLarge,
+                            style = if (!LocalStyle.current.panelFilled) LocalStyle.current.noteText else MaterialTheme.typography.bodyLarge,
                             color = colors.text,
                         )
                     }
@@ -125,7 +152,7 @@ fun ReadScreen(noteId: String, onBack: () -> Unit, onEdit: (String) -> Unit) {
             } else {
                 Text(
                     text = current.body,
-                    style = MaterialTheme.typography.bodyLarge,
+                    style = if (!LocalStyle.current.panelFilled) LocalStyle.current.noteText else MaterialTheme.typography.bodyLarge,
                     color = colors.text,
                 )
             }
@@ -133,7 +160,27 @@ fun ReadScreen(noteId: String, onBack: () -> Unit, onEdit: (String) -> Unit) {
 
         Spacer(Modifier.height(24.dp))
         Box(Modifier.fillMaxWidth(), contentAlignment = Alignment.Center) {
-            OutlineButton(
+            if (!LocalStyle.current.panelFilled) {
+                // Minimal/Mono: plain text Share action.
+                Box(
+                    modifier = Modifier.pressable(role = Role.Button, onClickLabel = "Share") {
+                        val shareBody = if (current.isList) {
+                            ListText.renderBody(current.body, settings.listStyle)
+                        } else {
+                            current.body
+                        }
+                        val intent = Intent(Intent.ACTION_SEND).apply {
+                            type = "text/plain"
+                            putExtra(Intent.EXTRA_SUBJECT, current.title)
+                            putExtra(Intent.EXTRA_TEXT, current.title + "\n\n" + shareBody)
+                        }
+                        context.startActivity(Intent.createChooser(intent, "Share note"))
+                    }
+                        .defaultMinSize(minWidth = 48.dp, minHeight = 48.dp)
+                        .padding(horizontal = 12.dp, vertical = 12.dp),
+                    contentAlignment = Alignment.Center,
+                ) { Text(buttonLabel("Share"), style = MaterialTheme.typography.labelLarge, color = colors.text) }
+            } else OutlineButton(
                 text = "Share",
                 icon = R.drawable.ic_share,
                 onClick = {

@@ -28,6 +28,7 @@ import dev.local.simplenotes.ui.theme.LocalStyle
 import dev.local.simplenotes.ui.theme.pick
 import dev.local.simplenotes.ui.theme.PanelBox
 import dev.local.simplenotes.ui.theme.pressable
+import dev.local.simplenotes.ui.theme.buttonLabel
 
 @Composable
 internal fun ActionPanel(onRename: () -> Unit, onDelete: () -> Unit, onDismiss: () -> Unit) {
@@ -51,7 +52,7 @@ internal fun ActionPanel(onRename: () -> Unit, onDelete: () -> Unit, onDismiss: 
                         .clip(RoundedCornerShape(14.dp))
                         .padding(vertical = 14.dp)
                 ) {
-                    Text("Rename", style = MaterialTheme.typography.bodyLarge, color = colors.text)
+                    Text(if (LocalStyle.current.bracketed) "> Rename" else "Rename", style = MaterialTheme.typography.bodyLarge, color = colors.text)
                 }
                 Box(
                     Modifier
@@ -71,7 +72,7 @@ internal fun ActionPanel(onRename: () -> Unit, onDelete: () -> Unit, onDismiss: 
         },
         confirmButton = {
             DialogAction(onClick = onDismiss) {
-                Text("Cancel", color = colors.secondary)
+                Text(buttonLabel("Cancel"), color = colors.secondary)
             }
         },
     )
@@ -117,12 +118,12 @@ internal fun RenameDialog(
         },
         confirmButton = {
             DialogAction(onClick = { onConfirm(text) }) {
-                Text("Save", color = colors.text)
+                Text(buttonLabel("Save"), color = colors.text)
             }
         },
         dismissButton = {
             DialogAction(onClick = onDismiss) {
-                Text("Cancel", color = colors.secondary)
+                Text(buttonLabel("Cancel"), color = colors.secondary)
             }
         },
     )
@@ -148,12 +149,12 @@ internal fun ConfirmDeleteDialog(title: String, onConfirm: () -> Unit, onDismiss
         },
         confirmButton = {
             DialogAction(onClick = onConfirm) {
-                Text("Delete", color = colors.text, fontWeight = FontWeight.SemiBold)
+                Text(buttonLabel("Delete"), color = colors.text, fontWeight = FontWeight.SemiBold)
             }
         },
         dismissButton = {
             DialogAction(onClick = onDismiss) {
-                Text("Cancel", color = colors.secondary)
+                Text(buttonLabel("Cancel"), color = colors.secondary)
             }
         },
     )
