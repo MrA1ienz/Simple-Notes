@@ -24,6 +24,10 @@ import androidx.compose.foundation.lazy.grid.GridCells
 import androidx.compose.foundation.lazy.grid.GridItemSpan
 import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
 import androidx.compose.foundation.lazy.grid.items
+import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.items as lazyItems
+import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.defaultMinSize
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Icon
@@ -43,6 +47,7 @@ import androidx.compose.ui.semantics.Role
 import androidx.lifecycle.compose.LocalLifecycleOwner
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.LifecycleEventObserver
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
@@ -57,6 +62,9 @@ import dev.local.simplenotes.ui.theme.LocalAppColors
 import dev.local.simplenotes.ui.theme.LocalStyle
 import dev.local.simplenotes.ui.theme.pick
 import dev.local.simplenotes.ui.theme.pressable
+import dev.local.simplenotes.ui.theme.ListMode
+import dev.local.simplenotes.ui.theme.HairlineDivider
+import dev.local.simplenotes.ui.theme.buttonLabel
 import dev.local.simplenotes.ui.theme.SectionLabel
 import dev.local.simplenotes.ui.theme.SegmentedPills
 import dev.local.simplenotes.ui.theme.TopIconButton
@@ -122,6 +130,26 @@ fun BrowseScreen(
                         style = MaterialTheme.typography.bodyLarge,
                         color = colors.secondary,
                     )
+                }
+            } else if (LocalStyle.current.listMode == ListMode.TEXT) {
+                // Minimal/Mono: plain lines under date labels, no cards.
+                LazyColumn(
+                    modifier = Modifier.fillMaxSize(),
+                    contentPadding = PaddingValues(bottom = 112.dp),
+                ) {
+                    groups.forEach { group ->
+                        item(key = "head-${group.label}") {
+                            SectionLabel(group.label, Modifier.padding(top = 16.dp, bottom = 4.dp))
+                        }
+                        lazyItems(group.notes, key = { it.id }) { note ->
+                            NoteLine(
+                                note = note,
+                                style = settings.listStyle,
+                                onClick = { onOpenNote(note.id) },
+                                onLongClick = { actionNote = note },
+                            )
+                        }
+                    }
                 }
             } else {
                 LazyVerticalGrid(
@@ -244,9 +272,91 @@ private fun NoteCard(
     }
 }
 
+@OptIn(ExperimentalFoundationApi::class)
+@Composable
+private fun NoteLine(
+    note: Note,
+    style: ListStyle,
+    onClick: () -> Unit,
+    onLongClick: () -> Unit,
+) {
+    val colors = LocalAppColors.current
+    val preview = remember(note, style) {
+        if (note.isList) ListText.renderBody(note.body, style) else note.body
+    }.trim().replace('\n', ' ')
+    Column(
+        modifier = Modifier
+            .pressable(
+                onClickLabel = "Open note",
+                onLongClickLabel = "Note actions",
+                onLongClick = onLongClick,
+                onClick = onClick,
+            )
+            .fillMaxWidth()
+            .heightIn(min = 48.dp)
+            .padding(vertical = 12.dp),
+    ) {
+        if (LocalStyle.current.bracketed) {
+            Text(
+                text = note.title + " - " + preview,
+                style = MaterialTheme.typography.bodyLarge,
+                color = colors.text,
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis,
+            )
+        } else {
+            Text(
+                text = note.title,
+                style = MaterialTheme.typography.titleMedium,
+                color = colors.text,
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis,
+            )
+            Spacer(Modifier.height(2.dp))
+            Text(
+                text = preview,
+                style = MaterialTheme.typography.bodyMedium,
+                color = colors.secondary,
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis,
+            )
+        }
+    }
+    HairlineDivider(Modifier.fillMaxWidth())
+}
+
 @Composable
 private fun NewNoteButton(onClick: () -> Unit, modifier: Modifier = Modifier) {
     val colors = LocalAppColors.current
+    val st = LocalStyle.current
+    if (st.bracketed) {
+        Box(
+            modifier = modifier
+                .pressable(role = Role.Button, onClickLabel = "New note", onClick = onClick)
+                .defaultMinSize(minWidth = 48.dp, minHeight = 48.dp)
+                .padding(horizontal = 16.dp, vertical = 12.dp),
+            contentAlignment = Alignment.Center,
+        ) {
+            Text(buttonLabel("+"), style = MaterialTheme.typography.titleMedium, color = colors.text)
+        }
+        return
+    }
+    if (!st.panelFilled) {
+        // Minimal: a thin plain plus, no filled circle.
+        Box(
+            modifier = modifier
+                .pressable(role = Role.Button, onClickLabel = "New note", onClick = onClick)
+                .size(48.dp),
+            contentAlignment = Alignment.Center,
+        ) {
+            Text(
+                "+",
+                style = androidx.compose.ui.text.TextStyle(fontSize = 32.sp, fontWeight = androidx.compose.ui.text.font.FontWeight.Light),
+                color = colors.text,
+            )
+        }
+        return
+    }
     Box(
         modifier = modifier
             .pressable(role = Role.Button, onClickLabel = "New note", onClick = onClick)
