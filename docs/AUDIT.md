@@ -4,6 +4,14 @@ Newest entry at the **top**. One entry per task. When a phase is finished, repla
 
 ---
 
+## 2026-12-11 — Styles Phase 2: Polished (owner request, tag `before-polished`)
+- **Asked:** refined version of the current look, not a redesign; new Style option; Classic untouched.
+- **Reference:** gemini/stitch folders are related monochrome mockups, not a polished copy of the current look, so the rules in the request were applied by judgement.
+- **Did:** `SettingsRepository.kt` — `Style.Polished`. `ui/theme/Style.kt` — Polished tokens (card/button radius 16dp, `refined = true`) and `pick(classic, other)` helper. `Common.kt` / `BrowseScreen.kt` — radii and border width from tokens (same values in Classic). Polished only: segmented pills 48dp tall (was about 30dp), outline buttons at least 48dp, dialog rows 16dp padding (was 14).
+- **Motion:** unchanged (Classic already has the 200ms motion; Polished uses the same tokens).
+- **Not verified:** no emulator (E-STYLE-01); the 48dp pill height is computed from padding + text size, not measured. No contrast measurement, no 1.3 font-scale run.
+- **Undo:** `git reset --hard before-polished`
+
 ## Log
 
 ## 2026-12-11 — Styles Phase 1: registry + Classic (owner request, tag `before-styles`)

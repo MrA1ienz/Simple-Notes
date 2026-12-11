@@ -61,3 +61,8 @@ Save each approved screen as a PNG with these names, so the AI can find them:
 - Launcher: `L01-home.png` `L02-search.png` `L03-time-popup.png` `L04-cooldown.png` `L05-timer-idle.png` `L06-timer-running.png` `L07-home-blocked.png` `L08-screentime.png` `L09-settings.png` `L10-blocker-settings.png` `L11-app-picker.png`
 - Notes: `N01-write.png` `N02-write-list.png` `N03-browse.png` `N04-browse-menu.png` `N05-read.png` `N06-settings.png`
 - Optional: Stitch's `DESIGN.md` export, saved as `docs/ui/stitch-DESIGN.md` (reference only. This file, UI.md, wins any disagreement).
+
+## Styles
+Settings → Style switches the look (saved, applies at once).
+- **Classic** (default) = the look described above.
+- **Polished** = same look with one 16dp radius for cards and buttons, 48dp tall pills and buttons.

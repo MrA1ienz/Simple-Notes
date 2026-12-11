@@ -54,6 +54,8 @@ import dev.local.simplenotes.data.settings.AppSettings
 import dev.local.simplenotes.data.settings.ListStyle
 import dev.local.simplenotes.ui.theme.AnimatedDialogHost
 import dev.local.simplenotes.ui.theme.LocalAppColors
+import dev.local.simplenotes.ui.theme.LocalStyle
+import dev.local.simplenotes.ui.theme.pick
 import dev.local.simplenotes.ui.theme.pressable
 import dev.local.simplenotes.ui.theme.SectionLabel
 import dev.local.simplenotes.ui.theme.SegmentedPills
@@ -221,7 +223,7 @@ private fun NoteCard(
             .height(140.dp)
             .clip(RoundedCornerShape(16.dp))
             .background(colors.panel)
-            .border(BorderStroke(1.dp, colors.hairline), RoundedCornerShape(16.dp))
+            .border(BorderStroke(LocalStyle.current.borderWidth, colors.hairline), RoundedCornerShape(LocalStyle.current.cardCorner))
             .padding(16.dp),
         verticalArrangement = Arrangement.spacedBy(8.dp),
     ) {

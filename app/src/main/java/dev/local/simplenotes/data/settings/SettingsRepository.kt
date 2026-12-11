@@ -22,7 +22,8 @@ enum class ListStyle { Numbers, Bullets;
 
 /** Named look preset. "Classic" is today's look and the default (was called "Old"). */
 enum class Style(val label: String) {
-    Classic("Classic");
+    Classic("Classic"),
+    Polished("Polished");
 
     companion object {
         /** Unknown/missing = Classic. Legacy saved value "Old" migrates to Classic. */

@@ -4,6 +4,7 @@
 package dev.local.simplenotes.ui.theme
 
 import androidx.compose.animation.core.CubicBezierEasing
+import androidx.compose.runtime.Composable
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
@@ -39,6 +40,8 @@ data class StyleTokens(
     val motionEnabled: Boolean,
     val durationMs: Int,
     val easing: CubicBezierEasing,
+    // true = the refined variant of the current look (Polished): same colours, tidy details
+    val refined: Boolean,
 )
 
 enum class ListMode { CARDS, TEXT }
@@ -53,7 +56,7 @@ object Styles {
         card: Dp, button: Dp, popup: Dp,
         border: Dp, filled: Boolean, listMode: ListMode,
         buttonStyle: ButtonStyle, divider: DividerStyle,
-        motion: Boolean,
+        motion: Boolean, refined: Boolean = false,
     ) = StyleTokens(
         font = font,
         noteText = TextStyle(fontFamily = font, fontWeight = noteWeight, fontSize = noteSize.sp, lineHeight = (noteSize * 1.5f).sp),
@@ -65,6 +68,7 @@ object Styles {
         buttonStyle = buttonStyle,
         dividerStyle = divider,
         motionEnabled = motion,
+        refined = refined,
         durationMs = if (motion) 200 else 0,
         easing = CubicBezierEasing(0.2f, 0f, 0f, 1f),
     )
@@ -80,7 +84,25 @@ object Styles {
             buttonStyle = ButtonStyle.FILLED, divider = DividerStyle.BORDER,
             motion = true,
         ),
+        // Polished = the Classic look done carefully: same colours, font and layout.
+        // One 16dp radius for cards and buttons, 48dp targets for pills.
+        Style.Polished to tokens(
+            font = Inter,
+            noteWeight = FontWeight.Normal, noteSize = 16,
+            card = 16.dp, button = 16.dp, popup = 24.dp,
+            border = 1.dp, filled = true,
+            listMode = ListMode.CARDS,
+            buttonStyle = ButtonStyle.FILLED, divider = DividerStyle.BORDER,
+            motion = true, refined = true,
+        ),
     )
 
     fun of(style: Style): StyleTokens = tokens.getValue(style)
 }
+
+/**
+ * Value switch for small look differences: [classic] is returned in Classic (so that style
+ * stays pixel-identical), [other] in every other style. Pass the exact old literal as [classic].
+ */
+@Composable
+fun <T> pick(classic: T, other: T): T = if (!LocalStyle.current.refined) classic else other

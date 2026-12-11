@@ -83,7 +83,7 @@ fun FilledButton(text: String, onClick: () -> Unit, modifier: Modifier = Modifie
     Box(
         modifier = modifier
             .pressable(role = Role.Button, onClick = onClick)
-            .clip(RoundedCornerShape(14.dp))
+            .clip(RoundedCornerShape(LocalStyle.current.buttonCorner))
             .background(colors.buttonFill)
             .defaultMinSize(minHeight = 48.dp)
             .padding(horizontal = 24.dp, vertical = 12.dp),
@@ -109,9 +109,10 @@ fun OutlineButton(
     Row(
         modifier = modifier
             .pressable(role = Role.Button, onClick = onClick)
-            .clip(RoundedCornerShape(14.dp))
-            .border(BorderStroke(1.dp, colors.hairline), RoundedCornerShape(14.dp))
-            .padding(horizontal = 24.dp, vertical = 14.dp),
+            .clip(RoundedCornerShape(LocalStyle.current.buttonCorner))
+            .border(BorderStroke(LocalStyle.current.borderWidth, colors.hairline), RoundedCornerShape(LocalStyle.current.buttonCorner))
+            .defaultMinSize(minHeight = 48.dp)
+            .padding(horizontal = 24.dp, vertical = pick(14.dp, 12.dp)),
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(8.dp),
     ) {
@@ -139,7 +140,7 @@ fun SegmentedPills(
     Row(
         modifier = modifier
             .clip(RoundedCornerShape(50))
-            .border(BorderStroke(1.dp, colors.hairline), RoundedCornerShape(50))
+            .border(BorderStroke(LocalStyle.current.borderWidth, colors.hairline), RoundedCornerShape(50))
             .background(colors.panel)
             .padding(4.dp),
         horizontalArrangement = Arrangement.spacedBy(4.dp),
@@ -151,7 +152,7 @@ fun SegmentedPills(
                     .pressable(role = Role.Tab) { onSelect(index) }
                     .clip(RoundedCornerShape(50))
                     .background(if (selected) colors.buttonFill else Color.Transparent)
-                    .padding(horizontal = 14.dp, vertical = 6.dp),
+                    .padding(horizontal = pick(14.dp, 16.dp), vertical = pick(6.dp, 13.dp)),
                 contentAlignment = Alignment.Center,
             ) {
                 Text(
@@ -184,9 +185,9 @@ fun PanelBox(
     val colors = LocalAppColors.current
     Box(
         modifier = modifier
-            .clip(RoundedCornerShape(16.dp))
+            .clip(RoundedCornerShape(LocalStyle.current.cardCorner))
             .background(if (raised) colors.raised else colors.panel)
-            .border(BorderStroke(1.dp, colors.hairline), RoundedCornerShape(16.dp)),
+            .border(BorderStroke(LocalStyle.current.borderWidth, colors.hairline), RoundedCornerShape(LocalStyle.current.cardCorner)),
     ) {
         content()
     }

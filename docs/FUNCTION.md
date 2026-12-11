@@ -151,7 +151,7 @@ Updated for the full build (N0–N5). Nothing here has been tested on the phone 
 - **Last changed:** Style setting
 
 ### app/src/main/java/dev/local/simplenotes/ui/theme/Style.kt
-- **Does:** `StyleTokens` (font, noteText, spacing scale 4/8/12/16/24/32, card/button/popup corners, border width, panelFilled, listMode, buttonStyle, dividerStyle, motion on/off + duration/easing) and `Styles.of(style)`. "Classic" (was "Old") is the entry and keeps today's look; adding a look = one enum value (SettingsRepository) + one entry here. Exposed app-wide as `LocalStyle` (Theme.kt).
+- **Does:** `StyleTokens` (font, noteText, spacing scale 4/8/12/16/24/32, card/button/popup corners, border width, panelFilled, listMode, buttonStyle, dividerStyle, motion on/off + duration/easing) and `Styles.of(style)`. Classic (= today's look, was "Old") and Polished are the entries; `pick(classic, other)` returns the old literal in Classic; adding a look = one enum value (SettingsRepository) + one entry here. Exposed app-wide as `LocalStyle` (Theme.kt).
 - **Last changed:** Style setting
 
 ### app/src/main/java/dev/local/simplenotes/ui/theme/DialogMotion.kt

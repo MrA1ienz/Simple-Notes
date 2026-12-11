@@ -24,6 +24,8 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import dev.local.simplenotes.ui.theme.DialogWindowMotion
 import dev.local.simplenotes.ui.theme.LocalAppColors
+import dev.local.simplenotes.ui.theme.LocalStyle
+import dev.local.simplenotes.ui.theme.pick
 import dev.local.simplenotes.ui.theme.PanelBox
 import dev.local.simplenotes.ui.theme.pressable
 
@@ -35,7 +37,7 @@ internal fun ActionPanel(onRename: () -> Unit, onDelete: () -> Unit, onDismiss: 
         containerColor = colors.raised,
         titleContentColor = colors.text,
         textContentColor = colors.secondary,
-        shape = RoundedCornerShape(24.dp),
+        shape = RoundedCornerShape(LocalStyle.current.popupCorner),
         title = {
             Text("NOTE", style = MaterialTheme.typography.labelSmall, color = colors.secondary)
         },
@@ -88,7 +90,7 @@ internal fun RenameDialog(
         onDismissRequest = onDismiss,
         containerColor = colors.raised,
         titleContentColor = colors.text,
-        shape = RoundedCornerShape(24.dp),
+        shape = RoundedCornerShape(LocalStyle.current.popupCorner),
         title = { Text("Rename note", style = MaterialTheme.typography.titleMedium) },
         text = {
             DialogWindowMotion()
@@ -101,7 +103,7 @@ internal fun RenameDialog(
                     cursorBrush = SolidColor(colors.text),
                     modifier = Modifier
                         .fillMaxWidth()
-                        .padding(horizontal = 16.dp, vertical = 14.dp),
+                        .padding(horizontal = 16.dp, vertical = pick(14.dp, 16.dp)),
                     decorationBox = { inner ->
                         Box {
                             if (text.isEmpty()) {
@@ -134,7 +136,7 @@ internal fun ConfirmDeleteDialog(title: String, onConfirm: () -> Unit, onDismiss
         containerColor = colors.raised,
         titleContentColor = colors.text,
         textContentColor = colors.secondary,
-        shape = RoundedCornerShape(24.dp),
+        shape = RoundedCornerShape(LocalStyle.current.popupCorner),
         title = { Text("Delete note?", style = MaterialTheme.typography.titleMedium, color = colors.text) },
         text = {
             DialogWindowMotion()
