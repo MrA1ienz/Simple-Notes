@@ -4,6 +4,13 @@ Newest entry at the **top**. One entry per task. When a phase is finished, repla
 
 ---
 
+## 2026-12-11 — SN Minimal + Mono groundwork (tag `before-minimal-sn` → `after-minimal`)
+- **Did:** `Style.Minimal`/`Style.Mono` (saved by name; Classic/Polished values unchanged). Minimal: plain-line notes list (title + one-line preview under date labels, dividers), text tabs, thin `+` add button, write screen with full-width pill Save and plain `List` toggle, read screen text actions Back/Edit/Share, open long-press sheet, settings without panels. Theme: open styles get panel/raised = background; Minimal hairline `#1F1F1F` on AMOLED. Mono shares the open layout (monospace typography generated per style — Classic/Polished/Minimal Inter values identical to before).
+- **Classic check:** token diff `before-styles..HEAD` re-verified — every Classic literal unchanged (corners 16/14/24, border 1dp, pick() classic args). No Classic fix needed in SN (unlike FL).
+- **Kept Classic form (would need behaviour change):** write screen keeps the single list-mode toggle (reference shows separate Numbers/Bullets selectors, which would write the saved list-style setting); date headings keep the app's wording (`3 DECEMBER 2026`, mock shows `Dec 3 2026`).
+- **Verified:** `./gradlew assembleDebug test` green per commit. No screenshots (emulator does not attach, E-STYLE-01/03 in ERRORS.md).
+- **Undo:** `git reset --hard before-minimal-sn`
+
 ## 2026-12-11 — Handoff record (Classic + Polished done; Minimal/Mono not started)
 - **Done (verified by git, supersedes the earlier draft of this entry):** tag `after-polished` (ae5c303) exists at HEAD; Classic (tag `after-classic`, c1339cb) and Polished are in the registry. Classic pixel-identity unverified (emulator segfaults, see docs/ERRORS.md).
 - **Not done:** Minimal, Mono; any registry beyond Classic+Polished.

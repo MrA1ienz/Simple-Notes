@@ -66,3 +66,8 @@ Save each approved screen as a PNG with these names, so the AI can find them:
 Settings → Style switches the look (saved, applies at once).
 - **Classic** (default) = the look described above.
 - **Polished** = same look with one 16dp radius for cards and buttons, 48dp tall pills and buttons.
+
+**Style: Minimal** — values read from `refrence/Design/minimal/` + its design system: no cards/fills/borders anywhere (`panel`/`raised` = background), dividers 12% white `#1F1F1F` 1dp, Inter body 17sp (noteText), list rows are plain lines (title one line + preview one line, grey) under sentence-case date labels (`Today` — the app's own date wording, not the mock's `Dec 3 2026`), Named/Quick are plain text tabs (selected white), settings gear stays a plain icon top-right, add-note is a thin plain `+` at bottom centre (no filled circle), write screen has no boxes and one full-width 56dp white pill `Save`, list-mode toggle is a plain `List` text (active = white Medium), read actions are plain text `Back` / `Edit` / `Share`, long-press menu is an open sheet (no box), settings panels have no box — rows split by hairlines. Kept from Classic on purpose: the reference's separate `Numbers`/`Bullets` write toggles would change the saved list-style setting (behaviour), so the existing single list-mode toggle stays.
+
+**Style: Mono** — same layout, platform monospace (JetBrains Mono not bundled; no new files/deps), square corners, `#333333` 1dp lines, `[ named ]` selected tab, `[*]` gear, `-- Today --` headers, `title - preview` single lines, `[ + ]`, `<-` back, `[ list ]`, `[ save ]`, `[ back ] [ edit ] [ share ]`, `> Rename` first menu item.
+

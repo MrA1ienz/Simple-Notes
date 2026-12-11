@@ -1,6 +1,6 @@
 # ROADMAP — SimpleNotes (start after the launcher)
 
-**Current phase:** all phases built — waiting for the phone test
+**Current phase:** all phases built — waiting for the phone test. Styles: Classic/Polished/Minimal done (tags `after-classic`/`after-polished`/`after-minimal`), Mono shares the Minimal layout.
 **Next step:** install, then test N0.1 in docs/TEST-CHECKLIST.md
 **Last updated:** 2026-12-11 (owner fixes: Style setting "Old" — built and JVM-tested, not phone-tested)
 
@@ -54,3 +54,6 @@ Built: yes, except the picture comparison (the N01–N06 pictures are missing; c
 ## Owner fixes (2026-12-11, tag `before-fixes`)
 - Style setting: Settings → APPEARANCE has a "Style" row showing "Old" (the current look, default and only option); registry in `ui/theme/Style.kt` + `Style` enum in the settings repository for adding a look later.
 - Built and JVM-tested (`assembleDebug`, `test`); phone test list is in the owner's reply.
+
+## Styles (owner request, 2026-12-11)
+- Settings → Style: Classic (default) / Polished / Minimal / Mono in DataStore, instant, works with AMOLED/Dark/Light. Tags: `before-styles`, `after-classic`, `after-polished`, `after-minimal`, `after-mono`. Built + JVM-tested; not phone-tested (emulator does not attach, E-STYLE-01/03).

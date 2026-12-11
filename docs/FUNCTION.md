@@ -146,12 +146,12 @@ Updated for the full build (N0–N5). Nothing here has been tested on the phone 
 - **Last changed:** Phase N1.2
 
 ### app/src/main/java/dev/local/simplenotes/ui/theme/Theme.kt
-- **Does:** Inter type scale, `SimpleNotesTheme(themeMode, style)`, `LocalAppColors`, `LocalStyle` (style tokens; corners and motion read from them). UI polish: also the motion tokens (`Motion`: 200 ms, one easing, press scale 0.97, 8 dp rise), `LocalReduceMotion` (true when Android's "Remove animations" is on; updates live) and `motionSpec()`. `Inter` is now shared with `Style.kt`.
+- **Does:** type scale in the style's font (`typographyFor(font)`; Inter except Mono = platform monospace), `SimpleNotesTheme(themeMode, style)` (open styles: panel/raised = background, style line colour as hairline on AMOLED), `LocalAppColors`, `LocalStyle` (style tokens; corners and motion read from them). UI polish: also the motion tokens (`Motion`: 200 ms, one easing, press scale 0.97, 8 dp rise), `LocalReduceMotion` (true when Android's "Remove animations" is on; updates live) and `motionSpec()`. `Inter` is now shared with `Style.kt`.
 - **Watch out:** Material 3 colours are only a thin mapping; screens must read `LocalAppColors`.
 - **Last changed:** Style setting
 
 ### app/src/main/java/dev/local/simplenotes/ui/theme/Style.kt
-- **Does:** `StyleTokens` (font, noteText, spacing scale 4/8/12/16/24/32, card/button/popup corners, border width, panelFilled, listMode, buttonStyle, dividerStyle, motion on/off + duration/easing) and `Styles.of(style)`. Classic (= today's look, was "Old") and Polished are the entries; `pick(classic, other)` returns the old literal in Classic; adding a look = one enum value (SettingsRepository) + one entry here. Exposed app-wide as `LocalStyle` (Theme.kt).
+- **Does:** `StyleTokens` (font, noteText, spacing scale 4/8/12/16/24/32, card/button/popup corners, border width, panelFilled, listMode, buttonStyle, dividerStyle, lineColor, bracketed, pillButtons, motion on/off + duration/easing) and `Styles.of(style)`. Classic (= today's look, was "Old"), Polished, Minimal (17sp Inter, open panels, TEXT list, pill Save, `#1F1F1F` lines) and Mono (platform monospace, square, PLAIN buttons, `[ save ]` labels via `buttonLabel()`, `#333333` lines) are the entries; `pick(classic, other)` returns the old literal in Classic; adding a look = one enum value (SettingsRepository) + one entry here. Exposed app-wide as `LocalStyle` (Theme.kt).
 - **Last changed:** Style setting
 
 ### app/src/main/java/dev/local/simplenotes/ui/theme/DialogMotion.kt

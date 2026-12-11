@@ -2,6 +2,11 @@
 
 Never delete entries. Search this file before fixing a new error.
 
+## E-STYLE-03 (2026-12-11): Handoff audit + refactor brace error
+- **Handoff verification:** git shows SN `after-polished` (ae5c303) exists — the earlier handoff draft claiming otherwise was wrong (corrected in AUDIT). Emulator still never attaches (`adb devices` empty) despite `-gpu swiftshader_indirect`; verification is builds + token review only.
+- **Error:** in ReadScreen's new open-style Share branch an extra `}` was left after the `else OutlineButton(...)` call, failing the build with a syntax error at the end of the file.
+- **Fix:** removed the stray brace; build green. **Avoid:** when converting a single-expression branch to if/else, re-count braces in the touched block before building.
+
 ## E-STYLE-01 (2026-12-11): Emulator segfaults — no on-screen verification
 - **Error:** `emulator -avd Pixel_8` exits with SIGSEGV (code 139) on this host in every tried configuration (default GPU, `-gpu swiftshader_indirect`, `-gpu off`, `-feature -Vulkan`, headless). Log: crash after "full startup".
 - **Cause:** host emulator/graphics-stack bug (AMD Radeon Vega 8 / RADV, emulator 37.3.10), not app code.
