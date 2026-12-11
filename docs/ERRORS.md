@@ -2,6 +2,12 @@
 
 Never delete entries. Search this file before fixing a new error.
 
+## E-A-01 (2026-12-11): Pasted CRLF title got a double space
+- **Symptom:** a title containing "\r\n" (pasted from Windows text) was stored as "a  b" (two spaces).
+- **Cause:** `NoteFormat.singleLine` replaced "\n" and "\r" separately, each with a space.
+- **Fix:** one regex `[\r\n]+` -> single space. Test: `NoteFormatTest.singleLineRemovesNewlines` (plus round-trip tests for the SN1 format).
+- **Phase A note:** no emulator or phone (see E-STYLE-01), so Phase A is code review + tests only; nothing visual was checked.
+
 ## E-STYLE-03 (2026-12-11): Handoff audit + refactor brace error
 - **Handoff verification:** git shows SN `after-polished` (ae5c303) exists — the earlier handoff draft claiming otherwise was wrong (corrected in AUDIT). Emulator still never attaches (`adb devices` empty) despite `-gpu swiftshader_indirect`; verification is builds + token review only.
 - **Error:** in ReadScreen's new open-style Share branch an extra `}` was left after the `else OutlineButton(...)` call, failing the build with a syntax error at the end of the file.

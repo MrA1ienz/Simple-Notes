@@ -89,7 +89,7 @@ object NoteFormat {
         )
     }
 
-    fun singleLine(text: String): String = text.replace("\n", " ").replace("\r", " ").trim()
+    fun singleLine(text: String): String = text.replace(Regex("[\r\n]+"), " ").trim()
 
     /** Name used when the heading is empty, for example "9 December, 10:42". */
     fun defaultTitle(epochMillis: Long): String =

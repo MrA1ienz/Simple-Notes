@@ -4,6 +4,9 @@ Newest entry at the **top**. One entry per task. When a phase is finished, repla
 
 ---
 
+## 2026-12-11 — Phase A (SN): review, NoteFormat fix + tests
+- Emulator still segfaults, no phone attached: no screen checks. Read NoteRepository/NoteFormat; fixed CRLF double space in `singleLine`; added `NoteFormatTest` (5 tests). Build + 41 tests green. Undo: `git reset --hard before-supreme`.
+
 ## 2026-12-11 — Checks: contrast, touch targets, font scale
 - **Contrast (computed from the theme hex values):** main text 16.0-19.3:1, secondary 5.1-7.8:1, button text on button fill 16.0-19.3:1 in AMOLED/Dark/Light — all pass 4.5:1 in every style (styles do not change text colours). The `faint` colour is 2.2-3.1:1 but is only used for disabled/placeholder text; raising it would change Classic, so it stays (pre-existing).
 - **Touch targets:** open styles use >=48dp everywhere (tabs, text actions, `[ + ]`, toggles). Polished pills were 44dp (padding 13 + 18dp text) → now 15dp padding = 48dp. Classic pills stay ~30dp — pre-existing, owner-accepted in the UI-polish audit, and changing them would alter Classic. FL checked per screen: pill/timer buttons 56dp, chips 48dp, steppers 48dp, gear 48dp, menu rows 56dp.

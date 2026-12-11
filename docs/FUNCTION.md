@@ -221,3 +221,6 @@ Updated for the full build (N0–N5). Nothing here has been tested on the phone 
 ### docs/TEST-CHECKLIST.md
 - **Does:** one combined manual checklist for every roadmap step plus the five extra checks the owner asked for.
 - **Last changed:** Phase N5.3
+
+### app/src/test/java/dev/local/simplenotes/data/notes/NoteFormatTest.kt
+- **Does:** unit tests for the SN1 note file format (round trip, empty body, colon in title, headerless file, singleLine).
