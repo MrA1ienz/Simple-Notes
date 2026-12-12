@@ -4,6 +4,10 @@ Newest entry at the **top**. One entry per task. When a phase is finished, repla
 
 ---
 
+## 2026-12-12 — Session: verification + signed release (SN)
+- **Did:** no bug fixes needed in SN (Step 1 bugs are launcher screens). Verified at HEAD: `./gradlew assembleDebug test` green. Checked the git history and code: Supreme (5th style) was already implemented and tagged `after-supreme` — verified the registry entry, docs/UI.md section and Settings -> Style rows; not redesigned. Signed release: keystore.properties (gitignored) now points at `/home/z/keys/personal-release.jks` (new key — the old `/home/pc` key does not exist on this machine); `./gradlew assembleRelease` built and apksigner-verified `app-release.apk`, copied to `~/Downloads/SimpleNotes-release.apk`. Still unverified on a phone (no device attached in the sandbox; adb absent).
+- **Undo:** no code changed this session; `git diff before-next` shows docs only.
+
 ## 2026-12-11 — Style Supreme (SN)
 - **Did:** 5th style `Supreme` (registry entry, enum value, `weightContrast` token, `supremeTypography`); Settings -> Style now two stacked pill rows (3+2) so 5 labels fit at font scale 1.3 (Classic's row layout therefore changed from one row to two). Build + tests green, no screen check. Undo: `git reset --hard before-supreme`.
 

@@ -2,7 +2,7 @@
 
 **Current phase:** all phases built — waiting for the phone test. Styles: Classic/Polished/Minimal/Mono done (tags `after-classic`/`after-polished`/`after-minimal`/`after-mono`).
 **Next step:** install, then test N0.1 in docs/TEST-CHECKLIST.md
-**Last updated:** 2026-12-11 (owner fixes: Style setting "Old" — built and JVM-tested, not phone-tested)
+**Last updated:** 2026-12-12 (session: no code changes; build verified green, signed release APK produced — still not phone-tested)
 
 Tick `[x]` only when "Done when" passes on the phone. Commit after every tick.
 

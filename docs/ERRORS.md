@@ -2,6 +2,11 @@
 
 Never delete entries. Search this file before fixing a new error.
 
+## E-ENV-01 (2026-12-12): sandbox build environment — JRE without javac, Maven Central 429, OOM with two JVMs
+- **Error:** on the new sandbox: (a) only a JRE was installed, Gradle failed with "does not provide the required capabilities: [JAVA_COMPILER]"; (b) Maven Central answered HTTP 429 (rate limit) for some artifacts, making dependency resolution fail intermittently ("was not found in any of the following sources" on the first look); (c) running two builds at once (or release after debug with daemons alive) had the OOM killer take the Gradle daemon at ~1.2 GB RSS on a 4 GB host.
+- **Fix:** (a) full Temurin JDK 21 at `/home/z/jdk`, builds run with `JAVA_HOME=/home/z/jdk`; (b) retry `./gradlew` until artifacts are cached (failures are transient; the Gradle cache makes later runs immune); (c) run one build at a time with `JAVA_HOME=/home/z/jdk ./gradlew ... -Dorg.gradle.jvmargs="-Xmx1100m -XX:MaxMetaspaceSize=384m" -Dkotlin.compiler.execution.strategy=in-process -Dorg.gradle.workers.max=1` (CLI -D overrides this repo's gradle.properties on this machine only) and `./gradlew --stop` first if daemons are left over.
+- **Avoid next time:** these are machine problems, not app problems — on the owner's laptop with a real JDK none of this applies. local.properties / keystore.properties are machine-specific and already gitignored.
+
 ## E-A-01 (2026-12-11): Pasted CRLF title got a double space
 - **Symptom:** a title containing "\r\n" (pasted from Windows text) was stored as "a  b" (two spaces).
 - **Cause:** `NoteFormat.singleLine` replaced "\n" and "\r" separately, each with a space.
